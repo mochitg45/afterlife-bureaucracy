@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useState, type CSSProperties, type ReactNode } from 'react';
 import { t } from '../../i18n';
 import { content } from '../../data';
 import { useGame, TRAINING_DONE } from '../../store/game';
@@ -47,22 +47,25 @@ function MissionRow({ slot, now, picked, onToggle, onSent }: { slot: number; now
   const left = m ? m.endsWall - now : 0;
   const free = freeCards(state, content).sort((a, b) => cardPower(state, content, b, place) - cardPower(state, content, a, place));
   const name = t(`missions.place.${place}`);
+  const done = left > 0 ? Math.min(100, Math.max(0, 100 - (left / missionMs(state, slot)) * 100)) : 100;
 
   return (
-    <article className="card br-mission" data-mission={slot}>
-      <img className="br-place" src={art(`place-${place}`)} alt="" draggable={false} />
-      <div className="br-mission-body">
+    <article className={'card br-mission' + (m ? (left > 0 ? ' away' : ' back') : '')} data-mission={slot}>
+      <div className="br-strip" style={{ '--place': `url(${art(`place-${place}`)})` } as CSSProperties}>
         <strong>{name}</strong>
         <span className="sub">{ownsTravelAgent(state) ? fmtLeft(missionMs(state, slot)) : t(`missions.len.${slot}`)} · {content.departments.find((d) => d.id === place)?.name ?? place}</span>
+      </div>
+      <div className="br-mission-body">
         <span className="sub">{t('missions.pays', { min: Math.round(def.souls / 60), treats: def.treats })}{def.vouchers > 0 && ' · ' + t('missions.vouchers', { n: def.vouchers })}</span>
-        {team.length > 0 && <span className="mono brass">{t('missions.team', { n: team.length, max: def.team, mult: missionMult(state, content, slot, place, team).toFixed(1) })}</span>}
+        {team.length > 0 && <span className="mono br-mult">{t('missions.team', { n: team.length, max: def.team, mult: missionMult(state, content, slot, place, team).toFixed(1) })}</span>}
       </div>
       {m ? (
         <div className="br-mission-actions">
-          <div className="br-away">{m.cards.map((id) => <Character key={id} id={findCard(content, id).character} art={id} mood="ok" size={40} />)}</div>
+          <div className="br-away">{m.cards.map((id) => <span key={id} className="br-face"><Character id={findCard(content, id).character} art={id} mood="ok" size={40} /></span>)}</div>
+          <div className="br-trip" aria-hidden="true"><i style={{ width: `${done}%` }} /></div>
           {left > 0 ? (
             <>
-              <span className="mono sub">{t('missions.back', { time: fmtLeft(left) })}</span>
+              <span className="mono br-eta">{t('missions.back', { time: fmtLeft(left) })}</span>
               <button type="button" className="btn btn-ghost" onClick={() => recall(slot)}>{t('missions.recall')}</button>
             </>
           ) : (
@@ -125,6 +128,7 @@ export function MissionsSheet({ onClose }: { onClose: () => void }) {
 
 /* ------------------------------------------------------------------- Pet Care */
 
+const CARE_ART: Record<CareKind, string> = { feed: 'ui/br-pets', brush: 'ui/pet-brush', walk: 'perks/headstart' };
 const PET_IDS = [FREE_PET.id, ...PREMIUM_STAFF.filter((p) => p.slot === 'pet').map((p) => p.id)];
 
 export function PetSheet({ onClose }: { onClose: () => void }) {
@@ -167,7 +171,7 @@ export function PetSheet({ onClose }: { onClose: () => void }) {
       )}
       {id && lvl && (
         <>
-          <div className="br-stage" data-pet={id}>
+          <div className="br-stage" data-pet={id} style={{ '--room': `url(${import.meta.env.BASE_URL}art/depts/intake.webp)` } as CSSProperties}>
             <SpriteAnim key={id} id={id} clip="walk" reaction={play} fallback={<img src={`${import.meta.env.BASE_URL}art/chars/${id}.webp`} alt="" />} />
           </div>
           <div className="br-petline">
@@ -185,6 +189,7 @@ export function PetSheet({ onClose }: { onClose: () => void }) {
               const wait = careWait(state, id, kind, now);
               return (
                 <button key={kind} type="button" className="btn" disabled={suspect || !canCare(state, id, kind, now)} onClick={() => give(kind)}>
+                  <img src={`${import.meta.env.BASE_URL}art/${CARE_ART[kind]}.webp`} alt="" draggable={false} />
                   <span>{t(`pets.${kind}`)}</span>
                   <span className="sub mono">{wait > 0 ? fmtLeft(wait) : t(`pets.${kind}Note`)}</span>
                 </button>
@@ -237,6 +242,7 @@ export function DeskSheet({ onClose }: { onClose: () => void }) {
             <button key={i} type="button" data-desk={i} className={'br-desk' + (c ? ' taken' : '') + (id && id === holding ? ' held' : '')} onClick={() => tapDesk(i)}
               aria-label={c ? t('desks.seat', { n: i + 1, name: c.name }) : t('desks.empty', { n: i + 1 })}>
               {c && <Character id={c.character} art={c.id} mood="ok" size={48} />}
+              <img className="br-desk-art" src={art('br-desks')} alt="" draggable={false} />
               {c && <span className="br-desk-name">{c.name}</span>}
               {net !== 0 && <span className={'br-net mono' + (net < 0 ? ' bad' : '')}>{signed(net)}</span>}
             </button>
