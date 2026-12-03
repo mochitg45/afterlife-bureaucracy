@@ -621,7 +621,7 @@
  "milestone.collect": "Coletar",
  "whatsnew.title": "Novidades da v{version}",
  "whatsnew.ok": "Entendi",
- "whatsnew.notes": "🧳 Missões de campo: envie cartas livres em viagens de 30 minutos a 8 horas por almas, petiscos e vales.\n🦊 Cuidar do pet: adote de graça o Folio, uma raposa de papel, e alimente, escove e passeie com qualquer pet para subir de nível.\n🪑 Mapa das mesas: sente suas cartas equipadas lado a lado para ganhar bônus.\n📳 Nova configuração: ligue ou desligue a vibração.\n🎆 6 novas cartas de pessoal no gacha, a pet de Ano Novo Faísquinha e pacotes festivos no Natal e no Ano Novo.",
+ "whatsnew.notes": "📰 O Diário dos Defuntos: um jornal novo todo dia, com um bônus grátis para escolher.\n😇 Semana Céu vs Inferno: escolha um lado e empurre a barra dele a cada carimbo.\n🎁 Novo: o Baú de anúncios, as Promoções de cartas (o bônus conta 1,5×) e o Agente de Viagens (4ª viagem, viagens 25% mais curtas).\n🎆 Pacotes de festas e Faísquinha, o pet limitado de Ano Novo (30 dez. – 6 jan.).\n🃏 6 novas cartas de pessoal e uma carta da Corrida do Carimbo redesenhada.",
  "alliance.title": "Aliança do Escritório",
  "alliance.offline": "Alianças precisam de conexão com a internet.",
  "alliance.loading": "Ligando para o escritório de alianças...",
@@ -904,10 +904,10 @@
  "product.milestone_fy5": "Pacote Ano Fiscal 5",
  "product.milestone_fy10": "Pacote Ano Fiscal 10",
  "offer.fy3.title": "Pacote Ano Fiscal 3",
- "offer.fy3.pitch": "Três anos sem perder um único formulário! 400 vales, 10 petiscos de pet e uma carta Sênior. Só por 48 horas.",
+ "offer.fy3.pitch": "Três anos sem perder um único formulário! 100 vales, 10 petiscos de pet e uma carta Sênior. Só por 48 horas.",
  "offer.fy5.title": "Pacote Ano Fiscal 5",
- "offer.fy5.pitch": "Cinco anos de arquivo impecável merecem um bônus: 700 vales, 20 petiscos de pet e uma carta Sênior. Só por 48 horas.",
+ "offer.fy5.pitch": "Cinco anos de arquivo impecável merecem um bônus: 200 vales, 20 petiscos de pet e uma carta Sênior. Só por 48 horas.",
  "offer.fy10.title": "Pacote Ano Fiscal 10",
- "offer.fy10.pitch": "Uma década inteira na mesa! 1.500 vales, 40 petiscos de pet e uma carta Executiva. Só por 48 horas.",
+ "offer.fy10.pitch": "Uma década inteira na mesa! 450 vales, 40 petiscos de pet e uma carta Executiva. Só por 48 horas.",
  "chest.got": "Baú aberto: +{v} vales, +{t} petiscos."
 }

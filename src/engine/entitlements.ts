@@ -51,9 +51,9 @@ export const VOUCHER_PACKS: Partial<Record<ProductId, number>> = {
  * of that rarity the player does not own yet (or one more copy of their least-starred one).
  */
 export const MILESTONE_PACKS: readonly { fy: number; product: ProductId; vouchers: number; treats: number; rarity: 'senior' | 'executive' }[] = [
-  { fy: 3, product: 'milestone_fy3', vouchers: 400, treats: 10, rarity: 'senior' },
-  { fy: 5, product: 'milestone_fy5', vouchers: 700, treats: 20, rarity: 'senior' },
-  { fy: 10, product: 'milestone_fy10', vouchers: 1500, treats: 40, rarity: 'executive' },
+  { fy: 3, product: 'milestone_fy3', vouchers: 100, treats: 10, rarity: 'senior' },
+  { fy: 5, product: 'milestone_fy5', vouchers: 200, treats: 20, rarity: 'senior' },
+  { fy: 10, product: 'milestone_fy10', vouchers: 450, treats: 40, rarity: 'executive' },
 ];
 export const milestonePack = (id: ProductId) => MILESTONE_PACKS.find((m) => m.product === id);
 

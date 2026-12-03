@@ -621,7 +621,7 @@
  "milestone.collect": "Récupérer",
  "whatsnew.title": "Nouveautés de la v{version}",
  "whatsnew.ok": "Compris",
- "whatsnew.notes": "🧳 Missions de terrain : envoyez vos cartes libres de 30 minutes à 8 heures pour des âmes, des friandises et des bons.\n🦊 Soins des animaux : adoptez gratuitement Folio, un renard en papier, et nourrissez, brossez et promenez vos animaux pour les faire monter de niveau.\n🪑 Plan de bureau : placez vos cartes équipées côte à côte pour des bonus.\n📳 Nouveau réglage : activez ou désactivez la vibration.\n🎆 6 nouvelles cartes de personnel dans le gacha, Étincelle, l’animal du Nouvel An, et des packs de fête à Noël et au Nouvel An.",
+ "whatsnew.notes": "📰 Le Trépassé du Jour : un nouveau journal chaque jour, avec un bonus gratuit à choisir.\n😇 Semaine Paradis contre Enfer : choisissez un camp et faites avancer sa barre à chaque tampon.\n🎁 Nouveau : le Coffre à Pubs, les Promotions de cartes (bonus compté 1,5×) et l’Agent de voyage (4e mission, trajets 25 % plus courts).\n🎆 Packs de fêtes et Étincelle, l’animal limité du Nouvel An (30 déc. – 6 janv.).\n🃏 6 nouvelles cartes de personnel et une carte Ruée des tampons repensée.",
  "alliance.title": "Alliance de bureau",
  "alliance.offline": "Les alliances ont besoin d’une connexion internet.",
  "alliance.loading": "Appel au bureau des alliances...",
@@ -904,10 +904,10 @@
  "product.milestone_fy5": "Pack Exercice Fiscal 5",
  "product.milestone_fy10": "Pack Exercice Fiscal 10",
  "offer.fy3.title": "Pack Exercice Fiscal 3",
- "offer.fy3.pitch": "Trois ans sans un seul formulaire perdu ! 400 bons, 10 friandises et une carte Senior. Seulement 48 heures.",
+ "offer.fy3.pitch": "Trois ans sans un seul formulaire perdu ! 100 bons, 10 friandises et une carte Senior. Seulement 48 heures.",
  "offer.fy5.title": "Pack Exercice Fiscal 5",
- "offer.fy5.pitch": "Cinq ans de classement impeccable méritent un bonus : 700 bons, 20 friandises et une carte Senior. Seulement 48 heures.",
+ "offer.fy5.pitch": "Cinq ans de classement impeccable méritent un bonus : 200 bons, 20 friandises et une carte Senior. Seulement 48 heures.",
  "offer.fy10.title": "Pack Exercice Fiscal 10",
- "offer.fy10.pitch": "Dix ans à ton bureau ! 1 500 bons, 40 friandises et une carte Cadre. Seulement 48 heures.",
+ "offer.fy10.pitch": "Dix ans à ton bureau ! 450 bons, 40 friandises et une carte Cadre. Seulement 48 heures.",
  "chest.got": "Coffre ouvert : +{v} bons, +{t} friandises."
 }

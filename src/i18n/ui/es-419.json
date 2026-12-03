@@ -621,7 +621,7 @@
  "milestone.collect": "Cobrar",
  "whatsnew.title": "Novedades de la v{version}",
  "whatsnew.ok": "Entendido",
- "whatsnew.notes": "🧳 Misiones de campo: envía cartas libres de 30 minutos a 8 horas por almas, premios para mascotas y vales.\n🦊 Cuidado de mascotas: adopta gratis a Folio, un zorro de papel, y alimenta, cepilla y pasea a cualquier mascota para subirla de nivel.\n🪑 Plan de escritorios: sienta tus cartas equipadas lado a lado para obtener bonos.\n📳 Nuevo ajuste: activa o desactiva la vibración.\n🎆 6 nuevas cartas de personal en el gacha, la mascota de Año Nuevo Chispita y paquetes festivos en Navidad y Año Nuevo.",
+ "whatsnew.notes": "📰 El Diario Difunto: un periódico nuevo cada día con un bono gratis a elegir.\n😇 Semana Cielo vs Infierno: elige un bando y empuja su barra con cada sello.\n🎁 Nuevo: el Cofre de anuncios, los Ascensos de cartas (su bono cuenta 1.5×) y el Agente de viajes (un 4.º viaje y viajes 25% más cortos).\n🎆 Paquetes festivos y Chispita, la mascota limitada de Año Nuevo (30 dic. – 6 ene.).\n🃏 6 cartas de personal nuevas y una carta de Fiebre del sello rediseñada.",
  "alliance.title": "Alianza de Oficina",
  "alliance.offline": "Las alianzas necesitan conexión a internet.",
  "alliance.loading": "Llamando a la oficina de alianzas...",
@@ -904,10 +904,10 @@
  "product.milestone_fy5": "Paquete Año Fiscal 5",
  "product.milestone_fy10": "Paquete Año Fiscal 10",
  "offer.fy3.title": "Paquete Año Fiscal 3",
- "offer.fy3.pitch": "¡Tres años sin perder un solo formulario! 400 vales, 10 premios de mascota y una carta Sénior. Solo por 48 horas.",
+ "offer.fy3.pitch": "¡Tres años sin perder un solo formulario! 100 vales, 10 premios de mascota y una carta Sénior. Solo por 48 horas.",
  "offer.fy5.title": "Paquete Año Fiscal 5",
- "offer.fy5.pitch": "Cinco años de archivo impecable merecen un bono: 700 vales, 20 premios de mascota y una carta Sénior. Solo por 48 horas.",
+ "offer.fy5.pitch": "Cinco años de archivo impecable merecen un bono: 200 vales, 20 premios de mascota y una carta Sénior. Solo por 48 horas.",
  "offer.fy10.title": "Paquete Año Fiscal 10",
- "offer.fy10.pitch": "¡Una década entera en el escritorio! 1500 vales, 40 premios de mascota y una carta Ejecutiva. Solo por 48 horas.",
+ "offer.fy10.pitch": "¡Una década entera en el escritorio! 450 vales, 40 premios de mascota y una carta Ejecutiva. Solo por 48 horas.",
  "chest.got": "Cofre abierto: +{v} vales, +{t} premios para mascotas."
 }

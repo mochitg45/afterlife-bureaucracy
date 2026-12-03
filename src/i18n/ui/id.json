@@ -621,7 +621,7 @@
  "milestone.collect": "Ambil",
  "whatsnew.title": "Yang baru di v{version}",
  "whatsnew.ok": "Oke",
- "whatsnew.notes": "🧳 Misi Lapangan: kirim kartu yang tidak dipakai selama 30 menit sampai 8 jam untuk jiwa, camilan hewan, dan voucher.\n🦊 Rawat Hewan: adopsi Folio, rubah kertas gratis, lalu beri makan, sikat, dan ajak jalan hewanmu agar levelnya naik.\n🪑 Atur Meja: dudukkan kartu terpasang bersebelahan untuk bonus kantor.\n📳 Pengaturan baru: nyalakan atau matikan getar.\n🎆 6 kartu personel baru di gacha, hewan Tahun Baru Sparkler, dan paket liburan saat Natal dan Tahun Baru.",
+ "whatsnew.notes": "📰 Arwah Pos: koran baru setiap hari dengan bonus gratis untuk dipilih.\n😇 Pekan Surga vs Neraka: pilih kubu dan dorong bilahnya dengan setiap stempel.\n🎁 Baru: Peti Iklan, Promosi Kartu (bonus kartu dihitung 1,5×), dan Agen Perjalanan (perjalanan ke-4, 25% lebih singkat).\n🎆 Paket liburan dan Sparkler, hewan terbatas Tahun Baru (30 Des – 6 Jan).\n🃏 6 kartu personel baru dan kartu Stempel Kilat yang didesain ulang.",
  "alliance.title": "Aliansi Kantor",
  "alliance.offline": "Aliansi butuh koneksi internet.",
  "alliance.loading": "Menghubungi kantor aliansi...",
@@ -904,10 +904,10 @@
  "product.milestone_fy5": "Paket Tahun Fiskal 5",
  "product.milestone_fy10": "Paket Tahun Fiskal 10",
  "offer.fy3.title": "Paket Tahun Fiskal 3",
- "offer.fy3.pitch": "Tiga tahun tanpa satu formulir pun hilang! 400 voucher, 10 camilan hewan, dan kartu Senior. Hanya 48 jam.",
+ "offer.fy3.pitch": "Tiga tahun tanpa satu formulir pun hilang! 100 voucher, 10 camilan hewan, dan kartu Senior. Hanya 48 jam.",
  "offer.fy5.title": "Paket Tahun Fiskal 5",
- "offer.fy5.pitch": "Lima tahun mengarsip tanpa cela pantas dapat bonus: 700 voucher, 20 camilan hewan, dan kartu Senior. Hanya 48 jam.",
+ "offer.fy5.pitch": "Lima tahun mengarsip tanpa cela pantas dapat bonus: 200 voucher, 20 camilan hewan, dan kartu Senior. Hanya 48 jam.",
  "offer.fy10.title": "Paket Tahun Fiskal 10",
- "offer.fy10.pitch": "Satu dekade penuh di meja kerja! 1.500 voucher, 40 camilan hewan, dan kartu Eksekutif. Hanya 48 jam.",
+ "offer.fy10.pitch": "Satu dekade penuh di meja kerja! 450 voucher, 40 camilan hewan, dan kartu Eksekutif. Hanya 48 jam.",
  "chest.got": "Peti dibuka: +{v} voucher, +{t} camilan hewan."
 }

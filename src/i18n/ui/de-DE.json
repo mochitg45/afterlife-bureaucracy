@@ -621,7 +621,7 @@
  "milestone.collect": "Abholen",
  "whatsnew.title": "Neu in v{version}",
  "whatsnew.ok": "Verstanden",
- "whatsnew.notes": "🧳 Außeneinsätze: Schicke freie Karten für 30 Minuten bis 8 Stunden los – für Seelen, Leckerlis und Gutscheine.\n🦊 Haustierpflege: Adoptiere Folio, einen Papierfuchs, gratis – und füttere, bürste und führe jedes Haustier für Stufenaufstiege aus.\n🪑 Sitzplan: Setze ausgerüstete Karten nebeneinander für Bürobonusse.\n📳 Neue Einstellung: Vibration ein- oder ausschalten.\n🎆 6 neue Personalkarten im Gacha, das Neujahrs-Haustier Funkelkauz und Feiertagspakete zu Weihnachten und Neujahr.",
+ "whatsnew.notes": "📰 Die Tägliche Totenschau: jeden Tag eine neue Zeitung mit einem Gratis-Bonus zur Wahl.\n😇 Himmel-gegen-Hölle-Woche: Wähle eine Seite und schieb ihren Balken mit jedem Stempel an.\n🎁 Neu: die Werbetruhe, Kartenbeförderungen (der Bonus zählt 1,5×) und das Reisebüro (ein 4. Einsatz, 25 % kürzere Reisen).\n🎆 Feiertagspakete und Funkelkauz, das limitierte Neujahrs-Haustier (30. Dez. – 6. Jan.).\n🃏 6 neue Personalkarten und eine neu gestaltete Stempelrausch-Karte.",
  "alliance.title": "Büro-Allianz",
  "alliance.offline": "Allianzen brauchen eine Internetverbindung.",
  "alliance.loading": "Das Allianzbüro wird angerufen...",
@@ -904,10 +904,10 @@
  "product.milestone_fy5": "Geschäftsjahr-5-Paket",
  "product.milestone_fy10": "Geschäftsjahr-10-Paket",
  "offer.fy3.title": "Geschäftsjahr-3-Paket",
- "offer.fy3.pitch": "Drei Jahre ohne ein einziges verlorenes Formular! 400 Gutscheine, 10 Leckerlis und eine Senior-Karte. Nur 48 Stunden.",
+ "offer.fy3.pitch": "Drei Jahre ohne ein einziges verlorenes Formular! 100 Gutscheine, 10 Leckerlis und eine Senior-Karte. Nur 48 Stunden.",
  "offer.fy5.title": "Geschäftsjahr-5-Paket",
- "offer.fy5.pitch": "Fünf Jahre makelloses Ablegen verdienen einen Bonus: 700 Gutscheine, 20 Leckerlis und eine Senior-Karte. Nur 48 Stunden.",
+ "offer.fy5.pitch": "Fünf Jahre makelloses Ablegen verdienen einen Bonus: 200 Gutscheine, 20 Leckerlis und eine Senior-Karte. Nur 48 Stunden.",
  "offer.fy10.title": "Geschäftsjahr-10-Paket",
- "offer.fy10.pitch": "Ein ganzes Jahrzehnt am Schreibtisch! 1.500 Gutscheine, 40 Leckerlis und eine Führungskraft-Karte. Nur 48 Stunden.",
+ "offer.fy10.pitch": "Ein ganzes Jahrzehnt am Schreibtisch! 450 Gutscheine, 40 Leckerlis und eine Führungskraft-Karte. Nur 48 Stunden.",
  "chest.got": "Truhe geöffnet: +{v} Gutscheine, +{t} Leckerlis."
 }

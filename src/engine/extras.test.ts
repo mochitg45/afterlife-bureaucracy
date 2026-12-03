@@ -204,6 +204,7 @@ describe('Milestone offers', () => {
     expect(milestoneOpen(bought, 'milestone_fy5', T)).toBe(false);
   });
   it('pays vouchers, treats and a card of the pack’s rarity, and the stamp survives a save', () => {
+    expect(MILESTONE_PACKS.map((m) => [m.vouchers, m.treats])).toEqual([[100, 10], [200, 20], [450, 40]]);
     for (const m of MILESTONE_PACKS) {
       const s = stampMilestone(player(m.fy), T);
       const r = applyPurchase(s, content, m.product, T, new Decimal(1));

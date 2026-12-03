@@ -621,7 +621,7 @@
  "milestone.collect": "Collect",
  "whatsnew.title": "What's new in v{version}",
  "whatsnew.ok": "Got it",
- "whatsnew.notes": "🧳 Field Missions: send spare cards on 30-minute to 8-hour trips for souls, pet treats and vouchers.\n🦊 Pet Care: adopt Folio, a free paper-fox pet, and feed, brush and walk any pet to level it up.\n🪑 Desk Planner: seat your equipped cards side by side for office bonuses.\n📳 New setting: turn vibration on or off.\n🎆 6 new personnel cards in the gacha, the New Year pet Sparkler, and holiday bundles during Christmas and New Year.",
+ "whatsnew.notes": "📰 The Daily Departed: a new paper every day with a free bonus to pick.\n😇 Heaven vs Hell Week: pick a side and push its bar with every stamp.\n🎁 New: the Ad Chest, Card Promotions (a card’s bonus counts 1.5×) and the Travel Agent (a 4th trip, 25% shorter trips).\n🎆 Holiday bundles and Sparkler, the limited New Year pet (Dec 30 – Jan 6).\n🃏 6 new personnel cards and a redesigned Stamp Rush card.",
  "alliance.title": "Office Alliance",
  "alliance.offline": "Alliances need an internet connection.",
  "alliance.loading": "Calling the alliance office...",
@@ -904,10 +904,10 @@
  "product.milestone_fy5": "Fiscal Year 5 Pack",
  "product.milestone_fy10": "Fiscal Year 10 Pack",
  "offer.fy3.title": "Fiscal Year 3 Pack",
- "offer.fy3.pitch": "Three years without a single lost form! 400 vouchers, 10 pet treats and a Senior card. Only for 48 hours.",
+ "offer.fy3.pitch": "Three years without a single lost form! 100 vouchers, 10 pet treats and a Senior card. Only for 48 hours.",
  "offer.fy5.title": "Fiscal Year 5 Pack",
- "offer.fy5.pitch": "Five years of flawless filing deserves a bonus: 700 vouchers, 20 pet treats and a Senior card. Only for 48 hours.",
+ "offer.fy5.pitch": "Five years of flawless filing deserves a bonus: 200 vouchers, 20 pet treats and a Senior card. Only for 48 hours.",
  "offer.fy10.title": "Fiscal Year 10 Pack",
- "offer.fy10.pitch": "A whole decade at the desk! 1,500 vouchers, 40 pet treats and an Executive card. Only for 48 hours.",
+ "offer.fy10.pitch": "A whole decade at the desk! 450 vouchers, 40 pet treats and an Executive card. Only for 48 hours.",
  "chest.got": "Chest opened: +{v} vouchers, +{t} pet treats."
 }
