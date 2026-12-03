@@ -1,7 +1,15 @@
 # Plan: Daily Hub, new ad spots, new purchases (December 2026)
 
-Status: **work in progress, parked on branch `feat/daily-hub-ads`.** The owner said "don't build first":
-nothing here is built, tested or released. Main is untouched.
+Status (2026-12-03): **built on branch `feat/daily-hub-ads`, not merged, not released.** tsc is clean and the
+full vitest suite passes (1,142 tests). Checked in the browser at phone size. Main is untouched.
+
+Still needs the owner's go:
+- Deploy the Firestore rules (`firebase deploy --only firestore:rules`). The `rivalry/{week}/entries/{uid}` block is
+  in `firestore.rules` but not live. Until it is, the shared Heaven vs Hell bar cannot be written.
+- Create the 4 Play products by running `scripts/play-iap.mjs`. The rows are added; the script has not been run.
+  It only writes en-US listings. Add the 8 other listing languages in Play Console if wanted.
+- In RevenueCat, mark `milestone_fy3/5/10` as consumable and `travel_agent` as non-consumable.
+- Merge to main and release (Android only; iOS is frozen).
 
 ## Approved by the owner
 
@@ -35,20 +43,15 @@ No iOS units: iOS gets no update during the Apple freeze. For now the iOS table 
 
 Each new product needs a Play product (`scripts/play-iap.mjs`) and its text in 9 languages.
 
-## What exists on the branch
-- Done:
-  - `src/engine/extras.ts`: all the rules for promotions, the newspaper, the rivalry and the ad chest.
-  - `src/platform/rivalry.ts`: the Firestore tally.
-  - `src/ui/components/DailyHub.tsx`: the newspaper, rivalry and ad chest cards.
-- Half-wired (the wiring script stopped partway):
-  - `adUnits.ts` and its test.
-  - `state.ts` and its test: the new saved fields.
-  - `economy.ts`: the newspaper boost.
-  - `gacha.ts`: promoted cards count 1.5×.
-  - `store/game.ts`: imports, the 5 new actions, and stamps counting for the rivalry.
-- **The branch does not compile yet.**
+## Where the code lives
+- `src/engine/extras.ts`: the rules for promotions, the newspaper, the rivalry and the ad chest, plus the Union perks.
+- `src/platform/rivalry.ts`: the Firestore tally.
+- `src/ui/components/DailyHub.tsx` and `DailyHub.css`.
+- Purchases: `src/engine/entitlements.ts` (`MILESTONE_PACKS`, `travel_agent`), `src/engine/offers.ts`
+  (`stampMilestone`, `milestoneOpen`) and `src/engine/missions.ts` (`TRAVEL_SLOT`).
+- Tests: `src/engine/extras.test.ts`, plus a new section at the end of `src/store/monetization.test.ts`.
 
-## Still to do (in order)
+## Done (the original to-do list, all built)
 1. Finish `store/game.ts`:
    - Send the weekly rivalry tally on pause. Note that `submitEventScore()` appears twice, so pick the
      pause one.
@@ -65,3 +68,26 @@ Each new product needs a Play product (`scripts/play-iap.mjs`) and its text in 9
 5. Text in 9 languages.
 6. The purchases: Travel Agent, Milestone offers, the stronger Union.
 7. Tests, a browser check at phone size, then the release with the owner's go.
+
+## What was built (2026-12-03)
+- Store: rivalry tally sent on pause (this week, and last week's if it is still unclaimed). Gates and rewards for
+  `rush-round`, `pet-care`, `paper-extra` and `rivalry-double`. Every rewarded ad fills the chest.
+- UI:
+  - Daily Hub on the Tasks tab, with a Tasks dot while the paper is unread.
+  - Ad buttons on the Rush card (during the break) and in Pet Care.
+  - Promote button on the card sheet (the bonus line includes the 1.5×), and a gold frame on promoted tiles.
+- Tips: missions, pets and desks show on the Office tab after the first draw. Promote shows on Personnel when a ★5 card
+  is unpromoted. Paper and rivalry show on Tasks.
+- Text: every new string is in all 9 languages, including 6 tips (keys `onboarding#tips.<id>.*` in `src/i18n/data`).
+- Travel Agent (`travel_agent`, $4.99):
+  - Adds a 4th mission slot (4 h, team 2, need 6, 1,080 s souls, 4 treats, 1 voucher). All trips take ×0.75 time.
+  - Sanitize drops slot 3 for non-owners. The pack comes back on restore.
+  - It has a row in the Store and a line in the Missions sheet.
+- Milestone packs (`milestone_fy3/5/10`, $2.99/$4.99/$9.99):
+  - Contents: 400/700/1,500 vouchers, 10/20/40 treats and a Senior/Senior/Executive card. The card is the first
+    one of that rarity the player lacks, or another copy of their least-starred one.
+  - The time is stamped in `offers.fy` when an audit first lands on that Fiscal Year. The pack is offered in the
+    pop-up for 48 h and can be bought once (`firstBuyUsed`).
+  - Players already past a milestone year never get that pack.
+- Union: a free second newspaper pick (the paper ad is hidden for members) and double chest rewards. The Store line
+  for the Union says so.

@@ -22,6 +22,11 @@ import {
   UNION_ROLLOVER_VOUCHERS,
 } from '../engine/entitlements';
 import { BOOST_AD_COOLDOWN_MS, BOOST_AD_DURATION_MS, lifetimeSoulsScore, TRAINING_DONE, VISITOR_AD_MULT, VISITOR_EVERY_MS, VISITOR_FIRST_MS, VISITOR_KC_SECONDS, VISITOR_MIN_KC, VISITOR_DEAL_VOUCHERS, VISITOR_DEAL_AD_VOUCHERS, VISITOR_ANGEL_SHARE } from './game';
+import { adoptPet } from '../engine/petcare';
+import { FREE_PET } from '../engine/premium';
+import { allianceWeek } from '../engine/alliance';
+import { AD_CHEST_TIERS, PET_AD_PER_DAY, RIVALRY_AD_PER_DAY, RIVALRY_DOUBLE_MS, paperToday } from '../engine/extras';
+import { RUSH_ROUNDS, rushAvailable } from '../engine/rush';
 
 /** The leaderboard id is still a console placeholder, so the store's call is stubbed to a real one. */
 vi.mock('../platform/gameIds', async (importOriginal) => {
@@ -314,6 +319,15 @@ describe('rewarded ads', () => {
     await store.getState().resume();
     expect(store.getState().pendingOffline).not.toBeNull();
     store.setState({ pendingVisitor: { from: 'angel', kc: new Decimal(100) } });
+    // The newer placements need their own moment: a rush break, a pet with a timer running, a side.
+    const now = clock.wall();
+    const s0 = adoptPet(store.getState().state);
+    seed({
+      rush: { rounds: 0, cooldownUntil: now + 60_000 },
+      pets: { ...s0.pets, care: { ...s0.pets.care, [FREE_PET.id]: { xp: 0, feed: now, brush: 0, walk: 0 } } },
+      entitlements: s0.entitlements,
+      rivalry: { week: allianceWeek(now), side: 'heaven', stamps: 0, doubleUntil: 0, pending: null },
+    });
     for (const p of AD_PLACEMENTS) expect(store.getState().canWatch(p)).toBe(true);
     store.setState({ clockSuspect: true });
     for (const p of AD_PLACEMENTS) expect(store.getState().canWatch(p)).toBe(false);
@@ -863,5 +877,135 @@ describe('leaderboard', () => {
     seed({ soulsLifetime: new Decimal(777) });
     await store.getState().pause();
     expect(services.scores[services.scores.length - 1]).toEqual(['lb-lifetime-souls', lifetimeSoulsScore(new Decimal(777))]);
+  });
+});
+
+describe('Daily Hub ads and purchases', () => {
+  /** A pet on duty whose feed timer is running. */
+  const petBusy = (state: GameState, now: number): Partial<GameState> => {
+    const s0 = adoptPet(state);
+    return { entitlements: s0.entitlements, pets: { ...s0.pets, care: { ...s0.pets.care, [FREE_PET.id]: { xp: 0, feed: now, brush: now, walk: now } } } };
+  };
+
+  it('rush-round gives one more round, once per break', async () => {
+    const { store, clock, seed } = await make();
+    expect(store.getState().canWatch('rush-round')).toBe(false); // no break running
+    const until = clock.wall() + 60_000;
+    seed({ rush: { rounds: 0, cooldownUntil: until } });
+    expect(await store.getState().watchAd('rush-round')).toBe('rewarded');
+    const s = store.getState().state;
+    expect(rushAvailable(s.rush, clock.wall())).toBe(true);
+    expect(s.rush.rounds).toBe(RUSH_ROUNDS - 1);
+    // Same break again (e.g. a save reloaded mid-break): closed.
+    seed({ rush: { rounds: 0, cooldownUntil: until } });
+    expect(store.getState().canWatch('rush-round')).toBe(false);
+    // The next break opens it again.
+    seed({ rush: { rounds: 0, cooldownUntil: until + 1 } });
+    expect(store.getState().canWatch('rush-round')).toBe(true);
+    store.getState().stopLoop();
+  });
+
+  it('pet-care readies every timer for the pet on duty, twice a day', async () => {
+    const { store, clock, seed } = await make();
+    expect(store.getState().canWatch('pet-care')).toBe(false); // no pet
+    seed(petBusy(store.getState().state, clock.wall()));
+    for (let i = 0; i < PET_AD_PER_DAY; i++) {
+      expect(await store.getState().watchAd('pet-care')).toBe('rewarded');
+      expect(store.getState().state.pets.care[FREE_PET.id]).toMatchObject({ feed: 0, brush: 0, walk: 0 });
+      // Nothing to ready right after: closed until a timer runs again.
+      expect(store.getState().canWatch('pet-care')).toBe(false);
+      seed(petBusy(store.getState().state, clock.wall()));
+    }
+    expect(store.getState().canWatch('pet-care')).toBe(false);
+    clock.advance(86_400_000);
+    seed(petBusy(store.getState().state, clock.wall()));
+    expect(store.getState().canWatch('pet-care')).toBe(true);
+    store.getState().stopLoop();
+  });
+
+  it('paper-extra unlocks a second pick once a day; Union members never need it', async () => {
+    const { store, clock, union } = await make();
+    const ed = paperToday(clock.wall());
+    expect(store.getState().pickPaper(ed.options[0])).not.toBeNull();
+    expect(store.getState().pickPaper(ed.options[1])).toBeNull();
+    expect(await store.getState().watchAd('paper-extra')).toBe('rewarded');
+    expect(store.getState().canWatch('paper-extra')).toBe(false);
+    expect(store.getState().pickPaper(ed.options[1])).not.toBeNull();
+    clock.advance(86_400_000);
+    expect(store.getState().canWatch('paper-extra')).toBe(true);
+    union();
+    expect(store.getState().canWatch('paper-extra')).toBe(false);
+    store.getState().stopLoop();
+  });
+
+  it('rivalry-double needs a side, doubles stamps for 15 minutes, twice a day', async () => {
+    const { store, clock } = await make();
+    expect(store.getState().canWatch('rivalry-double')).toBe(false);
+    store.getState().chooseSide('hell');
+    expect(await store.getState().watchAd('rivalry-double')).toBe('rewarded');
+    expect(store.getState().state.rivalry.doubleUntil).toBe(clock.wall() + RIVALRY_DOUBLE_MS);
+    const before = store.getState().state.rivalry.stamps;
+    store.getState().stamp();
+    expect(store.getState().state.rivalry.stamps).toBe(before + 2);
+    for (let i = 1; i < RIVALRY_AD_PER_DAY; i++) expect(await store.getState().watchAd('rivalry-double')).toBe('rewarded');
+    expect(store.getState().canWatch('rivalry-double')).toBe(false);
+    store.getState().stopLoop();
+  });
+
+  it('every rewarded ad fills the chest; a tier opens once', async () => {
+    const { store, clock } = await make();
+    const v0 = store.getState().state.vouchers;
+    expect(store.getState().openChest(0)).toBe(false);
+    await store.getState().watchAd('overtime-boost');
+    await store.getState().watchAd('free-pull');
+    store.setState({ pendingPull: null });
+    store.getState().chooseSide('heaven');
+    await store.getState().watchAd('rivalry-double');
+    expect(store.getState().state.adChest.ads).toBe(3);
+    const vBefore = store.getState().state.vouchers;
+    expect(store.getState().openChest(0)).toBe(true);
+    expect(store.getState().state.vouchers).toBe(vBefore + AD_CHEST_TIERS[0].vouchers);
+    expect(store.getState().openChest(0)).toBe(false);
+    expect(v0).toBeLessThanOrEqual(vBefore);
+    clock.advance(86_400_000);
+    expect(store.getState().openChest(1)).toBe(false);
+    store.getState().stopLoop();
+  });
+
+  it('promote spends vouchers on a ★5 card', async () => {
+    const { store, seed } = await make();
+    const card = content.cards.find((c) => c.rarity === 'temp' && !c.event)!;
+    seed({ vouchers: 100, cards: { [card.id]: 5 } });
+    expect(store.getState().promote(card.id)).toBe(true);
+    expect(store.getState().state.promoted).toContain(card.id);
+    expect(store.getState().promote(card.id)).toBe(false);
+    store.getState().stopLoop();
+  });
+
+  it('Travel Agent is bought once and comes back on restore', async () => {
+    const { store, billing } = await make();
+    expect(await store.getState().buy('travel_agent')).toBe('ok');
+    expect(store.getState().state.entitlements.travelAgent).toBe(true);
+    expect(await store.getState().buy('travel_agent')).toBe('error');
+    expect(billing.bought).toEqual(['travel_agent']);
+    store.getState().stopLoop();
+
+    const fresh = await make();
+    fresh.billing.setRestored({ ...NOTHING, travelAgent: true });
+    expect(await fresh.store.getState().restorePurchases()).toBe('ok');
+    expect(fresh.store.getState().state.entitlements.travelAgent).toBe(true);
+    fresh.store.getState().stopLoop();
+  });
+
+  it('a milestone pack is only sold inside its 48-hour window, once', async () => {
+    const { store, billing, seed, clock } = await make();
+    expect(await store.getState().buy('milestone_fy3')).toBe('error');
+    expect(billing.bought).toEqual([]);
+    const s = store.getState().state;
+    seed({ offers: { ...s.offers, fy: { 3: clock.wall() } } });
+    expect(await store.getState().buy('milestone_fy3')).toBe('ok');
+    expect(store.getState().state.entitlements.firstBuyUsed.milestone_fy3).toBe(true);
+    expect(await store.getState().buy('milestone_fy3')).toBe('error');
+    store.getState().stopLoop();
   });
 });

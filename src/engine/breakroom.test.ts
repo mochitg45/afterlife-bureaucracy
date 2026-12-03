@@ -51,9 +51,9 @@ describe('Field Missions', () => {
     expect(missionMult({ ...s, cards: { [EXEC]: 5 } }, content, 0, 'intake', [EXEC])).toBe(2);
   });
   it('drops garbage from a save', () => {
-    expect(sanitizeMissions('x')).toEqual({ active: [], runs: [0, 0, 0] });
+    expect(sanitizeMissions('x')).toEqual({ active: [], runs: [0, 0, 0, 0] });
     expect(sanitizeMissions({ active: [{ slot: 9, place: 'hell', cards: [DAVE], endsWall: 1 }, { slot: 0, place: 'nowhere', cards: [DAVE], endsWall: 1 }, { slot: 1, place: 'hell', cards: [DAVE, 4, DAVE], endsWall: 5 }, { slot: 2, place: 'hell', cards: [DAVE], endsWall: 5 }], runs: [2, -1, 'x'] }))
-      .toEqual({ active: [{ slot: 1, place: 'hell', cards: [DAVE], endsWall: 5 }], runs: [2, 0, 0] });
+      .toEqual({ active: [{ slot: 1, place: 'hell', cards: [DAVE], endsWall: 5 }], runs: [2, 0, 0, 0] });
   });
 });
 
