@@ -77,10 +77,20 @@ describe('TitleScreen', () => {
     expect(onEnter).not.toHaveBeenCalled();
   });
 
-  it('shows the heaven and hell key art behind the title', () => {
+  it('shows the heaven and hell key art behind the title, and the Christmas edition in December', () => {
     seedCloud({ available: false, signedIn: false });
-    const { container } = render(<TitleScreen onEnter={() => {}} onGoToOdds={() => {}} />);
-    expect((container.querySelector('.title-art') as HTMLElement).style.backgroundImage).toContain('art/title.webp');
+    vi.useFakeTimers({ toFake: ['Date'] });
+    try {
+      vi.setSystemTime(new Date(2026, 10, 20));
+      const { container, unmount } = render(<TitleScreen onEnter={() => {}} onGoToOdds={() => {}} />);
+      expect((container.querySelector('.title-art') as HTMLElement).style.backgroundImage).toContain('art/title.webp');
+      unmount();
+      vi.setSystemTime(new Date(2026, 11, 3));
+      const dec = render(<TitleScreen onEnter={() => {}} onGoToOdds={() => {}} />);
+      expect((dec.container.querySelector('.title-art') as HTMLElement).style.backgroundImage).toContain('art/title-christmas.webp');
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('shows the version, the privacy link and the odds button in the footer', () => {
