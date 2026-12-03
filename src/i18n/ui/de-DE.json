@@ -896,5 +896,6 @@
  "offer.fy5.title": "Geschäftsjahr-5-Paket",
  "offer.fy5.pitch": "Fünf Jahre makelloses Ablegen verdienen einen Bonus: 700 Gutscheine, 20 Leckerlis und eine Senior-Karte. Nur 48 Stunden.",
  "offer.fy10.title": "Geschäftsjahr-10-Paket",
- "offer.fy10.pitch": "Ein ganzes Jahrzehnt am Schreibtisch! 1.500 Gutscheine, 40 Leckerlis und eine Führungskraft-Karte. Nur 48 Stunden."
+ "offer.fy10.pitch": "Ein ganzes Jahrzehnt am Schreibtisch! 1.500 Gutscheine, 40 Leckerlis und eine Führungskraft-Karte. Nur 48 Stunden.",
+ "chest.got": "Truhe geöffnet: +{v} Gutscheine, +{t} Leckerlis."
 }

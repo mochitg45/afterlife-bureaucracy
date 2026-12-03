@@ -896,5 +896,6 @@
  "offer.fy5.title": "Paket Tahun Fiskal 5",
  "offer.fy5.pitch": "Lima tahun mengarsip tanpa cela pantas dapat bonus: 700 voucher, 20 camilan hewan, dan kartu Senior. Hanya 48 jam.",
  "offer.fy10.title": "Paket Tahun Fiskal 10",
- "offer.fy10.pitch": "Satu dekade penuh di meja kerja! 1.500 voucher, 40 camilan hewan, dan kartu Eksekutif. Hanya 48 jam."
+ "offer.fy10.pitch": "Satu dekade penuh di meja kerja! 1.500 voucher, 40 camilan hewan, dan kartu Eksekutif. Hanya 48 jam.",
+ "chest.got": "Peti dibuka: +{v} voucher, +{t} camilan hewan."
 }

@@ -896,5 +896,6 @@
  "offer.fy5.title": "Pack Exercice Fiscal 5",
  "offer.fy5.pitch": "Cinq ans de classement impeccable méritent un bonus : 700 bons, 20 friandises et une carte Senior. Seulement 48 heures.",
  "offer.fy10.title": "Pack Exercice Fiscal 10",
- "offer.fy10.pitch": "Dix ans à ton bureau ! 1 500 bons, 40 friandises et une carte Cadre. Seulement 48 heures."
+ "offer.fy10.pitch": "Dix ans à ton bureau ! 1 500 bons, 40 friandises et une carte Cadre. Seulement 48 heures.",
+ "chest.got": "Coffre ouvert : +{v} bons, +{t} friandises."
 }

@@ -32,7 +32,8 @@ export function PaperCard() {
     <section className="card dh-paper" data-coach="paper">
       <div className="dh-mast"><span>{t('paper.name')}</span><span className="mono">{new Date(now).toLocaleDateString()}</span></div>
       <h3 className="dh-headline">{t(`paper.headline.${ed.headline}`)}</h3>
-      <p className="sub">{left > 0 ? t('paper.pick', { n: left }) : t('paper.done')}</p>
+      {/* With the second-pick ad still on offer, the ad button below says what is left; no 'all set' yet. */}
+      {(left > 0 || !(!paperAdUsed(state, now) && paperAllowed(state, now) < 2)) && <p className="sub">{left > 0 ? t('paper.pick', { n: left }) : t('paper.done')}</p>}
       <div className="dh-options">
         {ed.options.map((k: PaperKind) => {
           const taken = picks.includes(k);
@@ -108,6 +109,7 @@ export function AdChestCard() {
   const chest = useGame((s) => s.state.adChest);
   const entitlements = useGame((s) => s.state.entitlements);
   const open = useGame((s) => s.openChest);
+  const [got, setGot] = useState('');
   const c = adChestToday({ adChest: chest }, now);
   const ready = chestClaimable({ adChest: chest }, now);
   const top = AD_CHEST_TIERS[AD_CHEST_TIERS.length - 1].ads;
@@ -118,13 +120,14 @@ export function AdChestCard() {
         <span className="dh-fill" style={{ width: `${Math.min(100, (c.ads / top) * 100)}%` }} />
         {AD_CHEST_TIERS.map((tier, i) => (
           <button key={i} type="button" className={'dh-tier' + (c.opened.includes(i) ? ' opened' : ready.includes(i) ? ' ready' : '')}
-            style={{ left: `${(tier.ads / top) * 100}%` }} disabled={!ready.includes(i)} onClick={() => open(i)}
+            style={{ left: `${(tier.ads / top) * 100}%` }} disabled={!ready.includes(i)} onClick={() => { const tier = chestTier({ entitlements }, i, Date.now()); if (open(i)) setGot(t('chest.got', { v: tier.vouchers, t: tier.treats })); }}
             aria-label={t('chest.tier', { ads: tier.ads, v: chestTier({ entitlements }, i, now).vouchers, t: chestTier({ entitlements }, i, now).treats })}>
             {tier.ads}
           </button>
         ))}
       </div>
       <p className="sub">{t('chest.rewards')}</p>
+      {got && <p className="dh-got" role="status">{got}</p>}
     </section>
   );
 }

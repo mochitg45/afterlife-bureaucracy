@@ -896,5 +896,6 @@
  "offer.fy5.title": "Pacote Ano Fiscal 5",
  "offer.fy5.pitch": "Cinco anos de arquivo impecável merecem um bônus: 700 vales, 20 petiscos de pet e uma carta Sênior. Só por 48 horas.",
  "offer.fy10.title": "Pacote Ano Fiscal 10",
- "offer.fy10.pitch": "Uma década inteira na mesa! 1.500 vales, 40 petiscos de pet e uma carta Executiva. Só por 48 horas."
+ "offer.fy10.pitch": "Uma década inteira na mesa! 1.500 vales, 40 petiscos de pet e uma carta Executiva. Só por 48 horas.",
+ "chest.got": "Baú aberto: +{v} vales, +{t} petiscos."
 }

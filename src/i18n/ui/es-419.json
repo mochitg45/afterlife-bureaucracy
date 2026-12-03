@@ -896,5 +896,6 @@
  "offer.fy5.title": "Paquete Año Fiscal 5",
  "offer.fy5.pitch": "Cinco años de archivo impecable merecen un bono: 700 vales, 20 premios de mascota y una carta Sénior. Solo por 48 horas.",
  "offer.fy10.title": "Paquete Año Fiscal 10",
- "offer.fy10.pitch": "¡Una década entera en el escritorio! 1500 vales, 40 premios de mascota y una carta Ejecutiva. Solo por 48 horas."
+ "offer.fy10.pitch": "¡Una década entera en el escritorio! 1500 vales, 40 premios de mascota y una carta Ejecutiva. Solo por 48 horas.",
+ "chest.got": "Cofre abierto: +{v} vales, +{t} premios para mascotas."
 }
