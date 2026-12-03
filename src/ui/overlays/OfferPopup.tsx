@@ -68,7 +68,7 @@ export function OfferPopup() {
   return (
     <div className="offer" role="dialog" aria-modal="true" aria-labelledby="offer-title" onClick={close}>
       <div className="offer-card" onClick={(e) => e.stopPropagation()}>
-        <span className="offer-tag">{t(premiumDef(k)?.saleEvent || petBundle(k) ? 'premium.limited' : 'offer.tag')}</span>
+        <span className="offer-tag">{t(petBundle(k) ? 'offer.bestValue' : premiumDef(k)?.saleEvent ? 'premium.limited' : 'offer.tag')}</span>
         {posterOk ? (
           <img className="offer-poster" src={`art/offers/${k}.webp`} alt="" onError={() => setPosterOk(false)} />
         ) : (

@@ -203,6 +203,20 @@ describe('StoreScreen', () => {
     }
   });
 
+  it('lists the event bundle, marked best value, before that event’s single pets', () => {
+    const products: Product[] = [
+      ...PRODUCTS,
+      { id: 'jinglepup_bundle', price: '$2.99', title: 'Jinglepup' },
+      { id: 'snowfawn_bundle', price: '$2.99', title: 'Snowfawn' },
+      { id: 'christmas_bundle', price: '$4.99', title: 'Christmas Pet Bundle' },
+    ];
+    seed({}, { products, activeEvent: () => ({ id: 'christmas' }) } as never);
+    const { container } = render(<StoreScreen />);
+    const cards = [...container.querySelectorAll('[data-bundle], [data-premium]')].map((el) => el.getAttribute('data-bundle') ?? el.getAttribute('data-premium'));
+    expect(cards.slice(0, 3)).toEqual(['christmas_bundle', 'jinglepup', 'snowfawn']);
+    expect(container.querySelector('[data-bundle="christmas_bundle"]')).toHaveTextContent('Best value');
+  });
+
   it('shows the settings gear', () => {
     const onSettings = vi.fn();
     seed();

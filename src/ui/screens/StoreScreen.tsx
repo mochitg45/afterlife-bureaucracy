@@ -131,9 +131,7 @@ export function StoreScreen({ onSettings }: { onSettings?: () => void }) {
         <div className="card"><p className="sub">{t('store.closed')}</p></div>
       )}
 
-      {PREMIUM_STAFF.filter((def) => byId.has(def.product) && (onSale(def, runningEventId) || ownsPremium({ entitlements }, def.id)))
-        .map((def) => <PremiumOffer key={def.id} def={def} buyOnly onResult={onPurchase} />)}
-
+      {/* The event's bundle leads, ahead of its single pets (the best value). */}
       {PET_BUNDLES.filter((b) => bundleOnOffer({ entitlements }, b, runningEventId)).flatMap((b) => {
         const p = byId.get(b.product);
         return p ? [
@@ -141,7 +139,7 @@ export function StoreScreen({ onSettings }: { onSettings?: () => void }) {
             <div className="store-row">
               <StoreArt productId={b.product} />
               <div>
-                <span className="premium-ribbon" style={{ position: 'static', display: 'inline-block', marginBottom: 4 }}>{t('premium.limited')}</span>
+                <span className="premium-ribbon" style={{ position: 'static', display: 'inline-block', marginBottom: 4 }}>{t('offer.bestValue')}</span>
                 <h3>{t(`offer.${b.product}.title`)}</h3>
                 <p className="sub">{t(`offer.${b.product}.pitch`)}</p>
               </div>
@@ -150,6 +148,9 @@ export function StoreScreen({ onSettings }: { onSettings?: () => void }) {
           </div>,
         ] : [];
       })}
+
+      {PREMIUM_STAFF.filter((def) => byId.has(def.product) && (onSale(def, runningEventId) || ownsPremium({ entitlements }, def.id)))
+        .map((def) => <PremiumOffer key={def.id} def={def} buyOnly onResult={onPurchase} />)}
 
       {packs.length > 0 && (
         <>

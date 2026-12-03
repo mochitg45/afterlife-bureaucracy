@@ -42,13 +42,13 @@ export function milestoneOpen(state: GameState, product: ProductId, nowWall: num
 /** Every offer the player could take right now, most time-limited first. */
 export function offerCandidates(state: GameState, nowWall: number, runningEventId: string | null): Offer[] {
   const out: Offer[] = [];
+  // The event's themed bundle (its pets plus holiday vouchers) leads, the best value, while any of its pets is still missing.
+  for (const b of PET_BUNDLES) if (bundleOnOffer(state, b, runningEventId)) out.push({ id: b.product, product: b.product });
   for (const m of MILESTONE_PACKS) if (milestoneOpen(state, m.product, nowWall)) out.push({ id: `fy${m.fy}`, product: m.product });
-  // Limited items (Pumpkat at Halloween, Jinglepup and Snowfawn at Christmas) lead while their event runs.
+  // Limited single pets (Pumpkat at Halloween, Jinglepup and Snowfawn at Christmas) follow while their event runs.
   for (const def of PREMIUM_STAFF) {
     if (def.saleEvent && onSale(def, runningEventId) && !ownsPremium(state, def.id)) out.push({ id: def.id, product: def.product });
   }
-  // The event's themed bundle (its pets plus holiday vouchers), while any of its pets is still missing.
-  for (const b of PET_BUNDLES) if (bundleOnOffer(state, b, runningEventId)) out.push({ id: b.product, product: b.product });
   if (starterPackEligible(state, nowWall)) out.push({ id: 'starter', product: 'starter_pack' });
   const ev = state.event;
   if (ev && !ev.pass) out.push({ id: 'pass', product: eventPool(ev.key) === 'special' ? 'holiday_pass' : 'weekly_pass' });

@@ -34,28 +34,25 @@ describe('store offer pop-up', () => {
     expect(nextOffer(owned, LATER, 'halloween')?.product).not.toBe('pumpkat_bundle');
     expect(nextOffer(player(), LATER, 'weekly-2026-10-16')?.product).not.toBe('pumpkat_bundle');
   });
-  it('leads with the Christmas pet during Holiday Overtime, never at Halloween, never once owned', () => {
-    expect(nextOffer(player(), OPEN, 'christmas')?.product).toBe('jinglepup_bundle');
+  it('offers the Christmas pet during Holiday Overtime, never at Halloween, never once owned', () => {
+    expect(offerCandidates(player(), OPEN, 'christmas').map((o) => o.product)).toContain('jinglepup_bundle');
     expect(nextOffer(player(), OPEN, 'halloween')?.product).not.toBe('jinglepup_bundle');
     expect(nextOffer(grantPremium(player(), ['jinglepup']), LATER, 'christmas')?.product).not.toBe('jinglepup_bundle');
   });
-  it('offers both Christmas pets during Holiday Overtime, the one shown longest ago first', () => {
-    const first = nextOffer(player(), OPEN, 'christmas')!;
-    expect(first.product).toBe('jinglepup_bundle');
-    expect(nextOffer(markOfferShown(player(), first.id), OPEN, 'christmas')?.product).toBe('snowfawn_bundle');
-  });
-  it('offers the Christmas bundle during Holiday Overtime after the pets, until both pets are owned', () => {
+  it('leads with the Christmas bundle during Holiday Overtime, then the single pets, until both pets are owned', () => {
     let s = player();
     const seen: string[] = [];
     for (let i = 0; i < 3; i++) { const o = nextOffer(s, OPEN, 'christmas')!; seen.push(o.product); s = markOfferShown(s, o.id); }
-    expect(seen).toEqual(['jinglepup_bundle', 'snowfawn_bundle', 'christmas_bundle']);
+    expect(seen).toEqual(['christmas_bundle', 'jinglepup_bundle', 'snowfawn_bundle']);
+    expect(offerCandidates(player(), OPEN, 'christmas').map((o) => o.product).slice(0, 3)).toEqual(['christmas_bundle', 'jinglepup_bundle', 'snowfawn_bundle']);
     expect(offerCandidates(grantPremium(player(), ['jinglepup']), LATER, 'christmas').map((o) => o.product)).toContain('christmas_bundle');
     expect(offerCandidates(grantPremium(player(), ['jinglepup', 'snowfawn']), LATER, 'christmas').map((o) => o.product)).not.toContain('christmas_bundle');
     expect(offerCandidates(player(), LATER, 'newyear').map((o) => o.product)).not.toContain('christmas_bundle');
   });
-  it('offers Sparkler then the New Year bundle during Fiscal New Year, and neither once Sparkler is owned', () => {
+  it('offers the New Year bundle then Sparkler during Fiscal New Year, and neither once Sparkler is owned', () => {
     const list = offerCandidates(player(), LATER, 'newyear').map((o) => o.product);
-    expect(list.slice(0, 2)).toEqual(['sparkler_bundle', 'newyear_bundle']);
+    expect(list.slice(0, 2)).toEqual(['newyear_bundle', 'sparkler_bundle']);
+    expect(nextOffer(player(), LATER, 'newyear')?.product).toBe('newyear_bundle');
     const owned = offerCandidates(grantPremium(player(), ['sparkler']), LATER, 'newyear').map((o) => o.product);
     expect(owned).not.toContain('sparkler_bundle');
     expect(owned).not.toContain('newyear_bundle');
