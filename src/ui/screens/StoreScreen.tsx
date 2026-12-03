@@ -4,7 +4,7 @@ import { useGame, type RestoreResult } from '../../store/game';
 import { ScreenHeader } from '../components/ScreenHeader';
 import { StoreArt } from '../components/StoreArt';
 import { PremiumOffer, useRunningEventId } from '../components/PremiumPanel';
-import { PREMIUM_STAFF, onSale, ownsPremium } from '../../engine/premium';
+import { PET_BUNDLES, PREMIUM_STAFF, bundleOnOffer, onSale, ownsPremium } from '../../engine/premium';
 import type { Product, ProductId, PurchaseResult } from '../../platform/billing';
 import { t, fmtDate } from '../../i18n';
 import { KarmaIcon } from '../icons/Currency';
@@ -133,6 +133,23 @@ export function StoreScreen({ onSettings }: { onSettings?: () => void }) {
 
       {PREMIUM_STAFF.filter((def) => byId.has(def.product) && (onSale(def, runningEventId) || ownsPremium({ entitlements }, def.id)))
         .map((def) => <PremiumOffer key={def.id} def={def} buyOnly onResult={onPurchase} />)}
+
+      {PET_BUNDLES.filter((b) => bundleOnOffer({ entitlements }, b, runningEventId)).flatMap((b) => {
+        const p = byId.get(b.product);
+        return p ? [
+          <div className="card store-section" key={b.product} data-bundle={b.product}>
+            <div className="store-row">
+              <StoreArt productId={b.product} />
+              <div>
+                <span className="premium-ribbon" style={{ position: 'static', display: 'inline-block', marginBottom: 4 }}>{t('premium.limited')}</span>
+                <h3>{t(`offer.${b.product}.title`)}</h3>
+                <p className="sub">{t(`offer.${b.product}.pitch`)}</p>
+              </div>
+            </div>
+            <div className="modal-actions"><BuyButton product={p} primary onResult={onPurchase} /></div>
+          </div>,
+        ] : [];
+      })}
 
       {packs.length > 0 && (
         <>

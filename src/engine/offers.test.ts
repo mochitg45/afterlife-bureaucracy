@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { createInitialState, type GameState } from './state';
 import { content } from '../data';
-import { markOfferShown, nextOffer, snoozeOffers, OFFER_REVIEW_GAP_MS, FIRST_OFFER_AFTER_MS } from './offers';
+import { markOfferShown, nextOffer, offerCandidates, snoozeOffers, OFFER_REVIEW_GAP_MS, FIRST_OFFER_AFTER_MS } from './offers';
 import { grantPremium } from './premium';
 
 const DAY = 86_400_000;
@@ -43,6 +43,23 @@ describe('store offer pop-up', () => {
     const first = nextOffer(player(), OPEN, 'christmas')!;
     expect(first.product).toBe('jinglepup_bundle');
     expect(nextOffer(markOfferShown(player(), first.id), OPEN, 'christmas')?.product).toBe('snowfawn_bundle');
+  });
+  it('offers the Christmas bundle during Holiday Overtime after the pets, until both pets are owned', () => {
+    let s = player();
+    const seen: string[] = [];
+    for (let i = 0; i < 3; i++) { const o = nextOffer(s, OPEN, 'christmas')!; seen.push(o.product); s = markOfferShown(s, o.id); }
+    expect(seen).toEqual(['jinglepup_bundle', 'snowfawn_bundle', 'christmas_bundle']);
+    expect(offerCandidates(grantPremium(player(), ['jinglepup']), LATER, 'christmas').map((o) => o.product)).toContain('christmas_bundle');
+    expect(offerCandidates(grantPremium(player(), ['jinglepup', 'snowfawn']), LATER, 'christmas').map((o) => o.product)).not.toContain('christmas_bundle');
+    expect(offerCandidates(player(), LATER, 'newyear').map((o) => o.product)).not.toContain('christmas_bundle');
+  });
+  it('offers Sparkler then the New Year bundle during Fiscal New Year, and neither once Sparkler is owned', () => {
+    const list = offerCandidates(player(), LATER, 'newyear').map((o) => o.product);
+    expect(list.slice(0, 2)).toEqual(['sparkler_bundle', 'newyear_bundle']);
+    const owned = offerCandidates(grantPremium(player(), ['sparkler']), LATER, 'newyear').map((o) => o.product);
+    expect(owned).not.toContain('sparkler_bundle');
+    expect(owned).not.toContain('newyear_bundle');
+    expect(offerCandidates(player(), LATER, 'christmas').map((o) => o.product)).not.toContain('newyear_bundle');
   });
   it('rotates to the offer shown longest ago on each app open', () => {
     let s = player();

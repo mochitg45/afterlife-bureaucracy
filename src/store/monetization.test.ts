@@ -997,6 +997,27 @@ describe('Daily Hub ads and purchases', () => {
     fresh.store.getState().stopLoop();
   });
 
+  it('a pet bundle grants every pet plus holiday vouchers, is refused once all are owned, and restores its pets', async () => {
+    const { store, billing } = await make();
+    const special = store.getState().state.eventVouchers.special;
+    expect(await store.getState().buy('christmas_bundle')).toBe('ok');
+    const s = store.getState().state;
+    expect(s.entitlements.premium).toEqual(expect.arrayContaining(['jinglepup', 'snowfawn']));
+    expect(s.eventVouchers.special).toBe(special + 500);
+    expect(await store.getState().buy('christmas_bundle')).toBe('error');
+    expect(billing.bought).toEqual(['christmas_bundle']);
+    store.getState().stopLoop();
+
+    const fresh = await make();
+    fresh.billing.setRestored({ ...NOTHING, premiumProducts: ['christmas_bundle', 'newyear_bundle'] });
+    expect(await fresh.store.getState().restorePurchases()).toBe('ok');
+    const r = fresh.store.getState().state;
+    expect([...(r.entitlements.premium ?? [])].sort()).toEqual(['jinglepup', 'snowfawn', 'sparkler']);
+    // Restore brings back the pets, never a second helping of vouchers.
+    expect(r.eventVouchers.special).toBe(special);
+    fresh.store.getState().stopLoop();
+  });
+
   it('a milestone pack is only sold inside its 48-hour window, once', async () => {
     const { store, billing, seed, clock } = await make();
     expect(await store.getState().buy('milestone_fy3')).toBe('error');

@@ -22,7 +22,7 @@ import { pull as pullEngine, pullEvent as pullEventEngine, exchangeCard as excha
 import { canCosmic, fileCosmic, buyClause as buyClauseEngine } from '../engine/cosmic';
 import { upgradePerk as upgradePerkEngine } from '../engine/perks';
 import { applyPurchase, starterPackEligible, unionActive } from '../engine/entitlements';
-import { PREMIUM_STAFF, grantPremium, equipPremium, type PremiumSlot } from '../engine/premium';
+import { grantPremium, equipPremium, ownsPremium, petBundle, premiumIdsForProduct, type PremiumSlot } from '../engine/premium';
 import { pickAds, type AdPlacement, type AdResult, type Ads } from '../platform/ads';
 import { pickBilling, type Billing, type Product, type ProductId, type PurchaseResult, type Restored } from '../platform/billing';
 import { pickGameServices, type GameServices } from '../platform/gameServices';
@@ -849,7 +849,7 @@ export function createGameStore(deps: StoreDeps) {
         ...(held.travelAgent || restored.travelAgent ? { travelAgent: true } : {}),
       };
       // Premium staff come back by product id; ownership only ever grows.
-      const restoredPremium = PREMIUM_STAFF.filter((p) => restored.premiumProducts?.includes(p.product)).map((p) => p.id);
+      const restoredPremium = (restored.premiumProducts ?? []).flatMap(premiumIdsForProduct);
       const withPremium = grantPremium({ entitlements: { ...held, ...merged } }, restoredPremium).entitlements;
       const changed =
         (withPremium.premium ?? []).length !== (held.premium ?? []).length ||
@@ -2097,6 +2097,9 @@ export function createGameStore(deps: StoreDeps) {
         if (id === 'starter_pack' && !starterPackEligible(get().state, clock.wall())) return 'error';
         if (id.startsWith('milestone_') && !milestoneOpen(get().state, id, clock.wall())) return 'error';
         if (id === 'travel_agent' && get().state.entitlements.travelAgent) return 'error';
+        // A pet bundle whose pets are all owned already would charge for nothing but vouchers.
+        const bundle = petBundle(id);
+        if (bundle && bundle.pets.every((p) => ownsPremium(get().state, p))) return 'error';
         if (id === 'weekly_pass' || id === 'holiday_pass') {
           const ev = get().state.event;
           if (!ev || ev.pass || eventPool(ev.key) !== (id === 'weekly_pass' ? 'weekly' : 'special')) return 'error';

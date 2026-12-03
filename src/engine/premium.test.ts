@@ -3,7 +3,7 @@ import { createInitialState } from './state';
 import { content } from '../data';
 import { applyPurchase } from './entitlements';
 import { globalMult } from './economy';
-import { equipPremium, grantPremium, onSale, petOnDuty, premiumDef, premiumEventMult, premiumGlobalMult, premiumOnDuty } from './premium';
+import { PET_BUNDLES, bundleOnOffer, equipPremium, grantPremium, onSale, petBundle, petOnDuty, premiumDef, premiumEventMult, premiumGlobalMult, premiumIdsForProduct, premiumOnDuty } from './premium';
 import Decimal from 'break_infinity.js';
 
 const fresh = () => createInitialState({ wall: 0, mono: 0 }, content);
@@ -62,6 +62,58 @@ describe('premium staff', () => {
     expect(petOnDuty(grantPremium(fresh(), ['snowfawn']))?.id).toBe('snowfawn');
     expect(premiumEventMult(grantPremium(fresh(), ['snowfawn']))).toBe(3);
     expect(premiumGlobalMult(grantPremium(fresh(), ['snowfawn']))).toBeCloseTo(1.05);
+  });
+  it('Sparkler is the New Year pet: +12% souls and x2 event currency, on sale only during Fiscal New Year', () => {
+    const owl = premiumDef('sparkler')!;
+    expect(owl).toMatchObject({ slot: 'pet', globalMult: 0.12, eventMult: 2, saleEvent: 'newyear' });
+    expect(onSale(owl, 'newyear')).toBe(true);
+    expect(onSale(owl, 'christmas')).toBe(false);
+    expect(onSale(owl, null)).toBe(false);
+    const s = grantPremium(fresh(), ['sparkler']);
+    expect(petOnDuty(s)?.id).toBe('sparkler');
+    expect(premiumGlobalMult(s)).toBeCloseTo(1.12);
+    expect(premiumEventMult(s)).toBe(2);
+    expect(applyPurchase(fresh(), content, 'sparkler_bundle', 0, new Decimal(0)).entitlements.premium).toEqual(['sparkler']);
+  });
+  it('the Christmas bundle grants both Christmas pets plus 500 holiday vouchers', () => {
+    const s = fresh();
+    const out = applyPurchase(s, content, 'christmas_bundle', 0, new Decimal(0));
+    expect(out.entitlements.premium).toEqual(['jinglepup', 'snowfawn']);
+    expect(petOnDuty(out)?.id).toBe('jinglepup');
+    expect(out.eventVouchers.special).toBe(s.eventVouchers.special + 500);
+    expect(out.eventVouchers.weekly).toBe(s.eventVouchers.weekly);
+    expect(out.vouchers).toBe(s.vouchers);
+  });
+  it('the Christmas bundle still pays the missing pet and the vouchers to an owner of one pet', () => {
+    const one = grantPremium(fresh(), ['snowfawn']);
+    const out = applyPurchase(one, content, 'christmas_bundle', 0, new Decimal(0));
+    expect([...(out.entitlements.premium ?? [])].sort()).toEqual(['jinglepup', 'snowfawn']);
+    expect(petOnDuty(out)?.id).toBe('snowfawn');
+    expect(out.eventVouchers.special).toBe(one.eventVouchers.special + 500);
+  });
+  it('the New Year bundle grants Sparkler plus 300 holiday vouchers', () => {
+    const s = fresh();
+    const out = applyPurchase(s, content, 'newyear_bundle', 0, new Decimal(0));
+    expect(out.entitlements.premium).toEqual(['sparkler']);
+    expect(out.eventVouchers.special).toBe(s.eventVouchers.special + 300);
+  });
+  it('a bundle is on offer only during its event and until every pet in it is owned', () => {
+    const xmas = petBundle('christmas_bundle')!;
+    const ny = petBundle('newyear_bundle')!;
+    expect(bundleOnOffer(fresh(), xmas, 'christmas')).toBe(true);
+    expect(bundleOnOffer(fresh(), xmas, 'newyear')).toBe(false);
+    expect(bundleOnOffer(fresh(), xmas, null)).toBe(false);
+    expect(bundleOnOffer(grantPremium(fresh(), ['jinglepup']), xmas, 'christmas')).toBe(true);
+    expect(bundleOnOffer(grantPremium(fresh(), ['jinglepup', 'snowfawn']), xmas, 'christmas')).toBe(false);
+    expect(bundleOnOffer(fresh(), ny, 'newyear')).toBe(true);
+    expect(bundleOnOffer(grantPremium(fresh(), ['sparkler']), ny, 'newyear')).toBe(false);
+  });
+  it('maps every product to the premium ids it restores', () => {
+    expect(premiumIdsForProduct('christmas_bundle')).toEqual(['jinglepup', 'snowfawn']);
+    expect(premiumIdsForProduct('newyear_bundle')).toEqual(['sparkler']);
+    expect(premiumIdsForProduct('cerberus_bundle')).toEqual(['cerberus']);
+    expect(premiumIdsForProduct('remove_ads')).toEqual([]);
+    for (const b of PET_BUNDLES) for (const id of b.pets) expect(premiumDef(id)?.saleEvent).toBe(b.saleEvent);
   });
   it('cannot put on duty a premium staff the player does not own', () => {
     const s = fresh();

@@ -4,7 +4,7 @@ import type { ProductId } from '../platform/billing';
 /**
  * Premium staff and pets: paid-only hires, bought once through a bundle and kept for good
  * (they live in `entitlements`, so no audit or reset takes them). Two slots, each holding
- * one at a time: the premium slot (Cerberus) and the pet slot (Pumpkat, Jinglepup, Snowfawn), so a pet works
+ * one at a time: the premium slot (Cerberus) and the pet slot (Pumpkat, Jinglepup, Snowfawn, Sparkler), so a pet works
  * alongside premium staff instead of replacing it.
  */
 export type PremiumSlot = 'premium' | 'pet';
@@ -35,7 +35,37 @@ export const PREMIUM_STAFF: readonly PremiumStaffDef[] = [
   // The two Christmas pets split Pumpkat's mix: Jinglepup is the souls pet, Snowfawn the event pet.
   { id: 'jinglepup', product: 'jinglepup_bundle', slot: 'pet', globalMult: 0.2, vouchers: 0, saleEvent: 'christmas' },
   { id: 'snowfawn', product: 'snowfawn_bundle', slot: 'pet', globalMult: 0.05, eventMult: 3, vouchers: 0, saleEvent: 'christmas' },
+  // New Year's firework owl sits between the two: some souls, double event currency.
+  { id: 'sparkler', product: 'sparkler_bundle', slot: 'pet', globalMult: 0.12, eventMult: 2, vouchers: 0, saleEvent: 'newyear' },
 ];
+
+/**
+ * Themed holiday bundles: the event's limited pets in one buy plus holiday event vouchers.
+ * One-time (non-consumable), on sale only during their event, and hidden once every pet in it
+ * is owned. A player holding one of the pets can still buy it for the rest plus the vouchers.
+ */
+export interface PetBundleDef {
+  product: ProductId;
+  pets: readonly string[];
+  /** Holiday ('special') event vouchers paid once per purchase. */
+  eventVouchers: number;
+  saleEvent: string;
+}
+
+export const PET_BUNDLES: readonly PetBundleDef[] = [
+  { product: 'christmas_bundle', pets: ['jinglepup', 'snowfawn'], eventVouchers: 500, saleEvent: 'christmas' },
+  { product: 'newyear_bundle', pets: ['sparkler'], eventVouchers: 300, saleEvent: 'newyear' },
+];
+
+export const petBundle = (id: ProductId | string): PetBundleDef | undefined => PET_BUNDLES.find((b) => b.product === id);
+
+/** Every premium id a product grants: one hire for a staff bundle, several for a pet bundle. */
+export const premiumIdsForProduct = (id: ProductId | string): string[] =>
+  petBundle(id)?.pets.slice() ?? PREMIUM_STAFF.filter((p) => p.product === id).map((p) => p.id);
+
+/** A pet bundle is worth selling while its event runs and the player lacks at least one of its pets. */
+export const bundleOnOffer = (s: Pick<GameState, 'entitlements'>, b: PetBundleDef, runningEventId: string | null | undefined): boolean =>
+  b.saleEvent === runningEventId && b.pets.some((id) => !ownsPremium(s, id));
 
 export const premiumDef = (id: string | undefined): PremiumDef | undefined => (id === FREE_PET.id ? FREE_PET : PREMIUM_STAFF.find((p) => p.id === id));
 export const premiumForProduct = (id: ProductId): PremiumStaffDef | undefined => PREMIUM_STAFF.find((p) => p.product === id);

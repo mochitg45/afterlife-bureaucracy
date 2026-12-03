@@ -3,7 +3,7 @@ import { Purchases, PRODUCT_CATEGORY, PURCHASES_ERROR_CODE } from '@revenuecat/p
 import type { CustomerInfo, PurchasesStoreProduct } from '@revenuecat/purchases-capacitor';
 import { isDevBuild } from './adUnits';
 import { t } from '../i18n';
-import { PREMIUM_STAFF } from '../engine/premium';
+import { premiumIdsForProduct } from '../engine/premium';
 
 export type ProductId =
   | 'vouchers_10'
@@ -25,6 +25,9 @@ export type ProductId =
   | 'pumpkat_bundle'
   | 'jinglepup_bundle'
   | 'snowfawn_bundle'
+  | 'sparkler_bundle'
+  | 'christmas_bundle'
+  | 'newyear_bundle'
   | 'travel_agent'
   | 'milestone_fy3'
   | 'milestone_fy5'
@@ -50,6 +53,9 @@ export const PRODUCT_IDS: readonly ProductId[] = [
   'pumpkat_bundle',
   'jinglepup_bundle',
   'snowfawn_bundle',
+  'sparkler_bundle',
+  'christmas_bundle',
+  'newyear_bundle',
   'travel_agent',
   'milestone_fy3',
   'milestone_fy5',
@@ -113,7 +119,7 @@ export interface Restored {
   removeAds: boolean;
   unionUntilWall: number;
   starterPackBought: boolean;
-  /** Product ids of premium-staff bundles this account has bought (non-consumable). */
+  /** Product ids of premium-staff and pet bundles this account has bought (non-consumable). */
   premiumProducts?: string[];
   /** Travel Agent (non-consumable) is owned. */
   travelAgent?: boolean;
@@ -163,6 +169,9 @@ const WEB_CATALOGUE: Record<ProductId, { price: string; title: string }> = {
   pumpkat_bundle: { price: '$2.99', title: t('product.pumpkat_bundle') },
   jinglepup_bundle: { price: '$2.99', title: t('product.jinglepup_bundle') },
   snowfawn_bundle: { price: '$2.99', title: t('product.snowfawn_bundle') },
+  sparkler_bundle: { price: '$2.99', title: t('product.sparkler_bundle') },
+  christmas_bundle: { price: '$6.99', title: t('product.christmas_bundle') },
+  newyear_bundle: { price: '$4.99', title: t('product.newyear_bundle') },
   travel_agent: { price: '$4.99', title: t('product.travel_agent') },
   milestone_fy3: { price: '$2.99', title: t('product.milestone_fy3') },
   milestone_fy5: { price: '$4.99', title: t('product.milestone_fy5') },
@@ -204,7 +213,7 @@ function readEntitlements(customerInfo: CustomerInfo): Restored {
     removeAds: Boolean(active[ENTITLEMENT_REMOVE_ADS]?.isActive),
     unionUntilWall: union?.isActive ? (union.expirationDateMillis ?? UNION_NO_EXPIRY_WALL) : 0,
     starterPackBought: (customerInfo.allPurchasedProductIdentifiers ?? []).includes('starter_pack'),
-    premiumProducts: (customerInfo.allPurchasedProductIdentifiers ?? []).filter((p) => PREMIUM_STAFF.some((s) => s.product === p)),
+    premiumProducts: (customerInfo.allPurchasedProductIdentifiers ?? []).filter((p) => premiumIdsForProduct(p).length > 0),
     travelAgent: (customerInfo.allPurchasedProductIdentifiers ?? []).includes('travel_agent'),
   };
 }

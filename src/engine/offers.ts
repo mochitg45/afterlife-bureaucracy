@@ -1,7 +1,7 @@
 import type { GameState } from './state';
 import type { ProductId } from '../platform/billing';
 import { MILESTONE_PACKS, starterPackEligible } from './entitlements';
-import { PREMIUM_STAFF, ownsPremium, onSale } from './premium';
+import { PET_BUNDLES, PREMIUM_STAFF, bundleOnOffer, ownsPremium, onSale } from './premium';
 import { eventPool } from './events';
 
 /**
@@ -47,6 +47,8 @@ export function offerCandidates(state: GameState, nowWall: number, runningEventI
   for (const def of PREMIUM_STAFF) {
     if (def.saleEvent && onSale(def, runningEventId) && !ownsPremium(state, def.id)) out.push({ id: def.id, product: def.product });
   }
+  // The event's themed bundle (its pets plus holiday vouchers), while any of its pets is still missing.
+  for (const b of PET_BUNDLES) if (bundleOnOffer(state, b, runningEventId)) out.push({ id: b.product, product: b.product });
   if (starterPackEligible(state, nowWall)) out.push({ id: 'starter', product: 'starter_pack' });
   const ev = state.event;
   if (ev && !ev.pass) out.push({ id: 'pass', product: eventPool(ev.key) === 'special' ? 'holiday_pass' : 'weekly_pass' });
