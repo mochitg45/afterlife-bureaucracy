@@ -1,6 +1,7 @@
 import Decimal from 'break_infinity.js';
 import type { Content } from './content';
 import type { GameState } from './state';
+import { ownsTravelAgent } from './entitlements';
 
 /**
  * Field Missions: cards that are not at a desk go out to fetch lost souls for 30 minutes, 2 hours
@@ -22,7 +23,16 @@ export const MISSION_SLOTS: readonly MissionSlot[] = [
   { ms: 30 * MIN, team: 1, need: 2, souls: 240, treats: 1, vouchers: 0 },
   { ms: 120 * MIN, team: 2, need: 5, souls: 720, treats: 3, vouchers: 0 },
   { ms: 480 * MIN, team: 3, need: 9, souls: 1800, treats: 6, vouchers: 2 },
+  // Travel Agent only (see TRAVEL_SLOT).
+  { ms: 240 * MIN, team: 2, need: 6, souls: 1080, treats: 4, vouchers: 1 },
 ];
+/** The 4th slot exists only for Travel Agent owners, who also get every trip 25% shorter. */
+export const TRAVEL_SLOT = 3;
+export const TRAVEL_TIME_MULT = 0.75;
+/** How many slots this player can use. */
+export const missionSlotCount = (s: Pick<GameState, 'entitlements'>): number => (ownsTravelAgent(s) ? MISSION_SLOTS.length : TRAVEL_SLOT);
+/** A trip's real length for this player. */
+export const missionMs = (s: Pick<GameState, 'entitlements'>, slot: number): number => Math.round(MISSION_SLOTS[slot].ms * (ownsTravelAgent(s) ? TRAVEL_TIME_MULT : 1));
 /** One place per founding department; a card from that department counts for more there. */
 export const PLACES = ['intake', 'heaven', 'hell', 'reincarnation', 'limbo'] as const;
 export const MATCH_BONUS = 1.5;
@@ -32,7 +42,7 @@ const POWER: Record<string, number> = { temp: 1, fulltime: 2, senior: 3, executi
 
 export const initialMissions = (): MissionsState => ({ active: [], runs: MISSION_SLOTS.map(() => 0) });
 
-export function sanitizeMissions(v: unknown): MissionsState {
+export function sanitizeMissions(v: unknown, travelAgent = false): MissionsState {
   const r = (v ?? {}) as { active?: unknown; runs?: unknown };
   const runs = MISSION_SLOTS.map((_, i) => {
     const n = Array.isArray(r.runs) ? Number(r.runs[i]) : 0;
@@ -42,7 +52,7 @@ export function sanitizeMissions(v: unknown): MissionsState {
   const used = new Set<string>();
   for (const m of Array.isArray(r.active) ? (r.active as Partial<Mission>[]) : []) {
     const slot = m?.slot as number;
-    if (!MISSION_SLOTS[slot] || active.some((a) => a.slot === slot)) continue;
+    if (!MISSION_SLOTS[slot] || (slot === TRAVEL_SLOT && !travelAgent) || active.some((a) => a.slot === slot)) continue;
     if (!(PLACES as readonly unknown[]).includes(m.place) || !Number.isFinite(m.endsWall)) continue;
     const cards = [...new Set(Array.isArray(m.cards) ? m.cards : [])].filter((c): c is string => typeof c === 'string' && !used.has(c)).slice(0, MISSION_SLOTS[slot].team);
     if (!cards.length) continue;
@@ -80,10 +90,10 @@ export function missionMult(s: Pick<GameState, 'cards'>, content: Content, slot:
 /** Sends a team. Refuses (same state) an unknown or busy slot, an empty or oversized team, or a card that cannot travel. */
 export function startMission(s: GameState, content: Content, slot: number, cards: readonly string[], wall: number): GameState {
   const def = MISSION_SLOTS[slot];
-  if (!def || missionIn(s, slot) || !cards.length || cards.length > def.team || new Set(cards).size !== cards.length) return s;
+  if (!def || slot >= missionSlotCount(s) || missionIn(s, slot) || !cards.length || cards.length > def.team || new Set(cards).size !== cards.length) return s;
   const free = freeCards(s, content);
   if (cards.some((c) => !free.includes(c))) return s;
-  const m: Mission = { slot, place: missionPlace(s, slot), cards: [...cards], endsWall: wall + def.ms };
+  const m: Mission = { slot, place: missionPlace(s, slot), cards: [...cards], endsWall: wall + missionMs(s, slot) };
   return { ...s, missions: { ...s.missions, active: [...s.missions.active, m] } };
 }
 

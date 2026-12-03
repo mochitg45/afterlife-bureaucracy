@@ -8,6 +8,7 @@ import { fmtLeft } from '../format';
 import { track } from '../../platform/analytics';
 import * as haptics from '../../platform/haptics';
 import './StampRush.css';
+import { AdButton } from '../components/AdButton';
 
 type Kind = 'normal' | 'flag' | 'special';
 interface Doc { id: number; kind: Kind; born: number; ttl: number; slot: number }
@@ -74,6 +75,7 @@ export function StampRushEntry() {
           )}
         </div>
         <button className="btn btn-primary rush-go" disabled={!ready} onClick={() => setOpen(true)}>{t('rush.open')}</button>
+        {!ready && <div className="rush-entry-ad"><AdButton placement="rush-round" label={t('rush.ad')} /></div>}
       </div>
       {open && <StampRush onClose={() => setOpen(false)} />}
     </>

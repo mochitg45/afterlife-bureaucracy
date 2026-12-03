@@ -4,7 +4,8 @@ import { content } from '../../data';
 import { useGame, TRAINING_DONE } from '../../store/game';
 import { findCard } from '../../engine/content';
 import { formatNumber } from '../../engine/format';
-import { MISSION_SLOTS, cardPower, freeCards, missionIn, missionMult, missionPlace } from '../../engine/missions';
+import { MISSION_SLOTS, cardPower, freeCards, missionIn, missionMs, missionMult, missionPlace, missionSlotCount } from '../../engine/missions';
+import { ownsTravelAgent } from '../../engine/entitlements';
 import { CARE_KINDS, adopted, canCare, careWait, petCareMult, petLevel, type CareKind } from '../../engine/petcare';
 import { FREE_PET, PREMIUM_STAFF, petOnDuty, premiumDef } from '../../engine/premium';
 import { DESK_COUNT, PAIR_BONUS, deskBonus, deskPairs, deskSeats, type PairKind } from '../../engine/desks';
@@ -12,6 +13,7 @@ import { Character } from '../characters/Character';
 import { SpriteAnim, type Reaction } from '../anim/SpriteAnim';
 import { Modal } from './Modal';
 import { CardTile } from './CardTile';
+import { AdButton } from './AdButton';
 import { fmtLeft } from '../format';
 import './BreakRoom.css';
 
@@ -51,7 +53,7 @@ function MissionRow({ slot, now, picked, onToggle, onSent }: { slot: number; now
       <img className="br-place" src={art(`place-${place}`)} alt="" draggable={false} />
       <div className="br-mission-body">
         <strong>{name}</strong>
-        <span className="sub">{t(`missions.len.${slot}`)} · {content.departments.find((d) => d.id === place)?.name ?? place}</span>
+        <span className="sub">{ownsTravelAgent(state) ? fmtLeft(missionMs(state, slot)) : t(`missions.len.${slot}`)} · {content.departments.find((d) => d.id === place)?.name ?? place}</span>
         <span className="sub">{t('missions.pays', { min: Math.round(def.souls / 60), treats: def.treats })}{def.vouchers > 0 && ' · ' + t('missions.vouchers', { n: def.vouchers })}</span>
         {team.length > 0 && <span className="mono brass">{t('missions.team', { n: team.length, max: def.team, mult: missionMult(state, content, slot, place, team).toFixed(1) })}</span>}
       </div>
@@ -103,6 +105,7 @@ function MissionRow({ slot, now, picked, onToggle, onSent }: { slot: number; now
 export function MissionsSheet({ onClose }: { onClose: () => void }) {
   const now = useNow(1000);
   const suspect = useGame((s) => s.clockSuspect);
+  const slots = useGame((s) => missionSlotCount(s.state));
   const [picks, setPicks] = useState<string[][]>(() => MISSION_SLOTS.map(() => []));
   // A card picked for one trip drops out of the others, so it is never promised twice.
   const toggle = (slot: number, id: string) => setPicks((p) => p.map((l, i) => (i === slot ? (l.includes(id) ? l.filter((x) => x !== id) : [...l, id]) : l.filter((x) => x !== id))));
@@ -110,7 +113,8 @@ export function MissionsSheet({ onClose }: { onClose: () => void }) {
     <Modal open title={t('missions.title')} className="br-sheet" onClose={onClose}>
       <p className="sub">{t('missions.intro')}</p>
       {suspect && <p className="sub warn" role="status">{t('missions.clock')}</p>}
-      {MISSION_SLOTS.map((_, slot) => (
+      <p className={'sub' + (slots > 3 ? ' brass' : '')}>{t(slots > 3 ? 'missions.travelOn' : 'missions.travelOff')}</p>
+      {MISSION_SLOTS.slice(0, slots).map((_, slot) => (
         <MissionRow key={slot} slot={slot} now={now} picked={picks[slot]} onToggle={(id) => toggle(slot, id)}
           onSent={() => setPicks((p) => p.map((l, i) => (i === slot ? [] : l)))} />
       ))}
@@ -187,6 +191,7 @@ export function PetSheet({ onClose }: { onClose: () => void }) {
               );
             })}
           </div>
+          {id === onDuty && <AdButton placement="pet-care" label={t('pets.ad')} />}
           {id !== onDuty && <button type="button" className="btn btn-primary" onClick={() => setPremium(id, 'pet')}>{t('premium.onDuty')}</button>}
         </>
       )}
@@ -262,7 +267,7 @@ type Sheet = 'missions' | 'pets' | 'desks';
 
 function Entry({ kind, badge, onOpen }: { kind: Sheet; badge: ReactNode; onOpen: (k: Sheet) => void }) {
   return (
-    <button type="button" className="br-entry" data-breakroom={kind} onClick={() => onOpen(kind)}>
+    <button type="button" className="br-entry" data-breakroom={kind} data-coach={`br-${kind}`} onClick={() => onOpen(kind)}>
       <img src={art(`br-${kind}`)} alt="" draggable={false} />
       <span>{t(`${kind}.title`)}</span>
       {badge ? <span className="br-badge" aria-hidden="true">{badge}</span> : null}

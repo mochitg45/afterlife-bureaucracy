@@ -65,6 +65,26 @@ service cloud.firestore {
     // Event rankings: one doc per player per event run (key like weekly-2026-10-09 or
     // halloween-2026). A player writes only their own score, and it can only go up. Scores are
     // listable so the game can count how many players are above you (rank = that + 1).
+    // Heaven vs Hell Week: one entry per player per week. The side is fixed once written and
+    // the score only goes up; entries are listable so the game can sum each side.
+    match /rivalry/{week}/entries/{uid} {
+      function validEntry() {
+        return week.matches('[0-9]{1,6}')
+          && request.resource.data.keys().hasOnly(['side', 'score', 'at'])
+          && request.resource.data.side in ['heaven', 'hell']
+          && request.resource.data.score is int
+          && request.resource.data.score > 0
+          && request.resource.data.score <= 200000
+          && request.resource.data.at == request.time;
+      }
+      allow get, list: if signedIn();
+      allow create: if signedIn() && request.auth.uid == uid && validEntry();
+      allow update: if signedIn() && request.auth.uid == uid && validEntry()
+        && request.resource.data.side == resource.data.side
+        && request.resource.data.score >= resource.data.score;
+      allow delete: if false;
+    }
+
     match /eventScores/{key}/entries/{uid} {
       function validScore() {
         return key.matches('[A-Za-z0-9-]{1,40}')

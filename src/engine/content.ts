@@ -244,6 +244,7 @@ const trainingStepSchema = z.object({
 export const TIP_IDS = [
   'speed-bar', 'staff-milestone', 'buy-mode', 'upgrades', 'offline', 'dept-unlock',
   'personnel-intro', 'equip', 'stars', 'tasks-intro', 'ledger-intro',
+  'missions', 'pets', 'desks', 'promote', 'paper', 'rivalry',
 ] as const;
 export type TipId = (typeof TIP_IDS)[number];
 

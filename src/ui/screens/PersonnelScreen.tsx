@@ -37,12 +37,14 @@ const Collection = memo(function Collection({
   cards,
   cardShards,
   equipped,
+  promoted,
   onCardClick,
 }: {
   list: CardDef[];
   cards: Record<string, number>;
   cardShards: Record<string, number>;
   equipped: string[];
+  promoted: string[];
   onCardClick: (cardId: string) => void;
 }) {
   return (
@@ -56,6 +58,7 @@ const Collection = memo(function Collection({
             stars={cards[card.id] ?? 0}
             owned={owned}
             equipped={equipped.includes(card.id)}
+            promoted={promoted.includes(card.id)}
             onClick={owned ? () => onCardClick(card.id) : undefined}
             shards={cardShards[card.id] ?? 0}
           />
@@ -73,6 +76,7 @@ export function PersonnelScreen({ onSettings }: { onSettings?: () => void }) {
   const cards = useGame((s) => s.state.cards);
   const cardShards = useGame((s) => s.state.cardShards);
   const equipped = useGame((s) => s.state.equipped);
+  const promoted = useGame((s) => s.state.promoted);
   const perks = useGame((s) => s.state.perks);
   const pull = useGame((s) => s.pull);
   const unequip = useGame((s) => s.unequip);
@@ -159,7 +163,7 @@ export function PersonnelScreen({ onSettings }: { onSettings?: () => void }) {
         <h3 className="nameplate">{t('personnel.collection')}</h3>
       </div>
       <div className="corkboard">
-        <Collection list={roster} cards={cards} cardShards={cardShards} equipped={equipped} onCardClick={onCollectionClick} />
+        <Collection list={roster} cards={cards} cardShards={cardShards} equipped={equipped} promoted={promoted} onCardClick={onCollectionClick} />
       </div>
 
       </>}

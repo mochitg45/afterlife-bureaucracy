@@ -69,6 +69,20 @@ function relevant(id: TipId, s: GameState, content: Content, ctx: TipContext): R
       return ctx.tab === 'tasks' ? {} : null;
     case 'ledger-intro':
       return ctx.tab === 'ledger' || canAudit(s) ? {} : null;
+    case 'missions':
+    case 'pets':
+    case 'desks':
+      // After the first draw, so the Break Room tips never crowd the first office tips.
+      return office && s.stats.pulls > 0 ? {} : null;
+    case 'promote': {
+      if (ctx.tab !== 'personnel') return null;
+      const id = Object.keys(s.cards).find((c) => s.cards[c] >= MAX_STARS && !(s.promoted ?? []).includes(c));
+      const card = id ? content.cards.find((c) => c.id === id) : undefined;
+      return card ? { card: card.name } : null;
+    }
+    case 'paper':
+    case 'rivalry':
+      return ctx.tab === 'tasks' ? {} : null;
   }
 }
 

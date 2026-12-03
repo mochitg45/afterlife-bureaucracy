@@ -23,6 +23,10 @@ const products = [
   ['jinglepup_bundle', 2.99, 'Jinglepup (Holiday Pet)', 'A limited holiday pet: +15% souls forever and x2 event currency in every event. Yours to keep.'],
   ['snowfawn_bundle', 2.99, 'Snowfawn (Holiday Pet)', 'A limited holiday pet: +15% souls forever and x2 event currency in every event. Yours to keep.'],
   ['holiday_pass', 3.99, 'Holiday Event Pass', 'Every reward on the running holiday event track pays 3x, including tiers already claimed.'],
+  ['travel_agent', 4.99, 'Travel Agent', 'A 4th Field Mission slot for good, and every Field Mission takes 25% less time.'],
+  ['milestone_fy3', 2.99, 'Fiscal Year 3 Pack', '400 Requisition Vouchers, 10 pet treats and a Senior Staff card. Offered once, for 48 hours after reaching Fiscal Year 3.'],
+  ['milestone_fy5', 4.99, 'Fiscal Year 5 Pack', '700 Requisition Vouchers, 20 pet treats and a Senior Staff card. Offered once, for 48 hours after reaching Fiscal Year 5.'],
+  ['milestone_fy10', 9.99, 'Fiscal Year 10 Pack', '1,500 Requisition Vouchers, 40 pet treats and an Executive card. Offered once, for 48 hours after reaching Fiscal Year 10.'],
 ];
 
 const base2 = `https://androidpublisher.googleapis.com/androidpublisher/v3/applications/${pkg}`;

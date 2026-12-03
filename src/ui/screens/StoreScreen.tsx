@@ -110,6 +110,7 @@ export function StoreScreen({ onSettings }: { onSettings?: () => void }) {
   const removeAds = byId.get('remove_ads');
   const starterPack = byId.get('starter_pack');
   const union = byId.get('union_monthly');
+  const travel = byId.get('travel_agent');
   const unionOn = unionActive({ entitlements }, now);
   const starterOn = starterPackEligible({ entitlements, firstSeenWallClock }, now);
   // A purchase in flight outranks both; otherwise whichever of the two the player asked for
@@ -156,6 +157,21 @@ export function StoreScreen({ onSettings }: { onSettings?: () => void }) {
         </div>
       )}
 
+      {travel && (
+        <div className="card store-section">
+          <div className="store-row">
+            <StoreArt productId="travel_agent" />
+            <div>
+              <h3>{t('store.travelAgent')}</h3>
+              <p className="sub">{t('store.travelAgentDesc')}</p>
+            </div>
+          </div>
+          {entitlements.travelAgent
+            ? <div className="mono value brass">{t('store.owned')}</div>
+            : <div className="modal-actions"><BuyButton product={travel} onResult={onPurchase} /></div>}
+        </div>
+      )}
+
       {starterPack && starterOn && (
         <div className="card store-section">
           <div className="store-row">
@@ -177,7 +193,7 @@ export function StoreScreen({ onSettings }: { onSettings?: () => void }) {
             <StoreArt productId="union_monthly" />
             <div>
               <h3>{t('store.union')}</h3>
-              <p className="sub">{t('store.unionDesc', { vouchers: UNION_ROLLOVER_VOUCHERS })}</p>
+              <p className="sub">{t('store.unionDesc', { vouchers: UNION_ROLLOVER_VOUCHERS })} {t('store.unionExtra')}</p>
             </div>
           </div>
           {unionOn && <div className="mono brass">{t('store.unionActive', { date: fmtDate(entitlements.unionUntilWall, {}) })}</div>}

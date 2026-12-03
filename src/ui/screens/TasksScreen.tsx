@@ -13,6 +13,7 @@ import { AdButton } from '../components/AdButton';
 import { InviteSheet } from '../overlays/InviteSheet';
 import { AllianceCard } from '../components/AllianceCard';
 import { CaseCard } from '../components/CaseCard';
+import { DailyHub } from '../components/DailyHub';
 import { PrizePopup } from './EventScreen';
 import { LOGIN_REWARDS, loginClaimable } from '../../engine/login';
 import { BEGINNER_DAYS, beginnerActive, beginnerDay, beginnerProgress, beginnerClaimable, type BeginnerReward, type BeginnerView } from '../../engine/retention';
@@ -208,6 +209,7 @@ export function TasksScreen({ onSettings }: { onSettings?: () => void }) {
   return (
     <section className="screen tasks">
       <ScreenHeader title={t('tasks.title')} onSettings={onSettings} />
+      <DailyHub />
       {referralAvailable && (
         <div className="card">
           <h3>{t('tasks.invite')}</h3>

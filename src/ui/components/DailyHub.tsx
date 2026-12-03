@@ -4,7 +4,7 @@ import { useGame } from '../../store/game';
 import { formatNumber } from '../../engine/format';
 import { allianceWeek } from '../../engine/alliance';
 import {
-  AD_CHEST_TIERS, RIVALRY_MIN_STAMPS, adChestToday, chestClaimable, paperAdUsed, paperAllowed, paperPicks, paperToday,
+  AD_CHEST_TIERS, RIVALRY_MIN_STAMPS, adChestToday, chestClaimable, chestTier, paperAdUsed, paperAllowed, paperPicks, paperToday,
   rivalryWinner, type PaperKind, type Side,
 } from '../../engine/extras';
 import { pickRivalry, type Totals } from '../../platform/rivalry';
@@ -21,10 +21,11 @@ function useNow(ms: number): number {
 export function PaperCard() {
   const now = useNow(30_000);
   const paper = useGame((s) => s.state.paper);
+  const entitlements = useGame((s) => s.state.entitlements);
   const pick = useGame((s) => s.pickPaper);
   const [got, setGot] = useState('');
   const ed = paperToday(now);
-  const state = { paper };
+  const state = { paper, entitlements };
   const picks = paperPicks(state, now);
   const left = paperAllowed(state, now) - picks.length;
   return (
@@ -44,7 +45,7 @@ export function PaperCard() {
           );
         })}
       </div>
-      {!paperAdUsed(state, now) && picks.length > 0 && <AdButton placement="paper-extra" label={t('paper.ad')} />}
+      {!paperAdUsed(state, now) && paperAllowed(state, now) < 2 && picks.length > 0 && <AdButton placement="paper-extra" label={t('paper.ad')} />}
       {got && <p className="dh-got" role="status">{got}</p>}
     </section>
   );
@@ -65,7 +66,9 @@ export function RivalryCard() {
   const stamps = current ? rivalry.stamps : 0;
   const svc = pickRivalry();
   useEffect(() => { let live = true; void svc.totals(week).then((x) => { if (live) setTotals(x); }); return () => { live = false; }; }, [week, side]);
-  const pending = rivalry.pending && rivalry.pending.week < week ? rivalry.pending : null;
+  // A finished week only moves into pending on the next stamp; read it straight away here.
+  const rolled = !current && rivalry.side && rivalry.stamps > 0 && rivalry.week ? { week: rivalry.week, side: rivalry.side, stamps: rivalry.stamps } : null;
+  const pending = rivalry.pending && rivalry.pending.week < week ? rivalry.pending : rolled;
   useEffect(() => { if (!pending) return; let live = true; void svc.totals(pending.week).then((x) => { if (live) setPast(x); }); return () => { live = false; }; }, [pending?.week]);
   const h = (totals?.heaven ?? 0) + (side === 'heaven' ? stamps : 0);
   const d = (totals?.hell ?? 0) + (side === 'hell' ? stamps : 0);
@@ -103,6 +106,7 @@ export function RivalryCard() {
 export function AdChestCard() {
   const now = useNow(30_000);
   const chest = useGame((s) => s.state.adChest);
+  const entitlements = useGame((s) => s.state.entitlements);
   const open = useGame((s) => s.openChest);
   const c = adChestToday({ adChest: chest }, now);
   const ready = chestClaimable({ adChest: chest }, now);
@@ -115,7 +119,7 @@ export function AdChestCard() {
         {AD_CHEST_TIERS.map((tier, i) => (
           <button key={i} type="button" className={'dh-tier' + (c.opened.includes(i) ? ' opened' : ready.includes(i) ? ' ready' : '')}
             style={{ left: `${(tier.ads / top) * 100}%` }} disabled={!ready.includes(i)} onClick={() => open(i)}
-            aria-label={t('chest.tier', { ads: tier.ads, v: tier.vouchers, t: tier.treats })}>
+            aria-label={t('chest.tier', { ads: tier.ads, v: chestTier({ entitlements }, i, now).vouchers, t: chestTier({ entitlements }, i, now).treats })}>
             {tier.ads}
           </button>
         ))}

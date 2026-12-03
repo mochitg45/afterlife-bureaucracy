@@ -107,6 +107,42 @@
       "target": "audit",
       "title": "The Annual Audit.",
       "text": "An Audit closes the fiscal year: staff, upgrades and departments reset, and you are paid permanent Seals. Each Seal adds 2% to all output forever and buys perks here. File one when progress slows; the next year goes faster."
+    },
+    {
+      "id": "missions",
+      "target": "br-missions",
+      "title": "Field Missions.",
+      "text": "Cards that are not at a desk can go on trips for souls and pet treats. A card from the matching department counts 1.5×."
+    },
+    {
+      "id": "pets",
+      "target": "br-pets",
+      "title": "Pet Care.",
+      "text": "Adopt Folio for free. Feed, brush and walk your pet every 6 hours to raise its soul bonus."
+    },
+    {
+      "id": "desks",
+      "target": "br-desks",
+      "title": "Desk Planner.",
+      "text": "Seat equipped cards side by side. Same department +3%, an Executive beside a Temp +4%, Heaven beside Hell −2%."
+    },
+    {
+      "id": "promote",
+      "target": "collection",
+      "title": "Ready for a promotion.",
+      "text": "{card} has five stars. Open the card and promote it for vouchers: its bonus counts 1.5× for good."
+    },
+    {
+      "id": "paper",
+      "target": "paper",
+      "title": "The Daily Departed.",
+      "text": "A new paper every morning. Pick one bonus; watch an ad to take a second one."
+    },
+    {
+      "id": "rivalry",
+      "target": "rivalry",
+      "title": "Heaven vs Hell Week.",
+      "text": "Pick a side. Every office stamp pushes its bar, and the winning side earns more vouchers when the week ends."
     }
   ]
 }

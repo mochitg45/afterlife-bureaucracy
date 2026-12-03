@@ -85,6 +85,10 @@ const ART: Record<ProductId, ReactElement> = {
       <path d="M27 16 q5 -6 10 0" fill="none" stroke={OUTLINE} strokeWidth={1.5} />
     </>
   ),
+  travel_agent: <image href="art/ui/br-missions.webp" x={0} y={0} width={64} height={64} />,
+  milestone_fy3: <><Ticket x={22} y={40} rotate={-12} /><Ticket x={42} y={40} rotate={10} /><circle cx={32} cy={20} r={10} fill="var(--brass)" stroke={OUTLINE} strokeWidth={SW} /></>,
+  milestone_fy5: <><Ticket x={22} y={40} rotate={-12} /><Ticket x={42} y={40} rotate={10} /><Ticket x={32} y={30} /><circle cx={32} cy={14} r={9} fill="var(--brass)" stroke={OUTLINE} strokeWidth={SW} /></>,
+  milestone_fy10: <><Ticket x={20} y={44} rotate={-14} /><Ticket x={44} y={44} rotate={12} /><Ticket x={32} y={34} /><path d="M32 4 l4 8 9 1 -6.5 6 1.5 9 -8 -4.5 -8 4.5 1.5 -9 -6.5 -6 9 -1 z" fill="var(--brass)" stroke={OUTLINE} strokeWidth={2} strokeLinejoin="round" /></>,
   union_monthly: (
     <>
       <path d="M24 32 L18 54 L32 46 L46 54 L40 32 Z" fill="var(--red)" stroke={OUTLINE} strokeWidth={SW} strokeLinejoin="round" />

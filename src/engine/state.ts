@@ -46,6 +46,8 @@ export interface Entitlements {
   premiumOn?: string;
   /** The pet on duty in the pet slot; '' when empty. */
   petOn?: string;
+  /** Travel Agent bought: a 4th Field Mission slot and shorter trips. Optional so older saves stay valid. */
+  travelAgent?: boolean;
 }
 
 /** Per-day and per-cooldown bookkeeping for the rewarded-ad placements. */
@@ -256,7 +258,8 @@ export interface GameState {
   /** Store-rating prompts asked so far and when the last one was, so asks stay rare. */
   review: { asks: number; lastWall: number };
   /** Store offers already shown as a pop-up (each once), and the day of the last one (max one a day). */
-  offers: { seen: string[]; lastDate: string };
+  /** `fy`: when the player first reached each milestone Fiscal Year (3, 5, 10), for its 48-hour offer. */
+  offers: { seen: string[]; lastDate: string; fy?: Record<string, number> };
   /** Office Alliance tiers already paid (indexes into ALLIANCE_TIERS) for `week`; see engine/alliance.ts. */
   alliance: { week: number; claimed: number[] };
   /** Case of the Day: last ruling day, last opened day and the last 30 rulings; see engine/cases.ts. */
@@ -515,6 +518,7 @@ function sanitizeEntitlements(v: unknown): Entitlements {
     starterPackBought: bool(raw.starterPackBought, false),
     firstBuyUsed: boolFlags(raw.firstBuyUsed),
     ...sanitizePremium(raw),
+    ...(raw.travelAgent === true ? { travelAgent: true } : {}),
   };
 }
 
@@ -716,9 +720,15 @@ function sanitizeMilestones(v: unknown): GameState['milestones'] {
 }
 
 function sanitizeOffers(v: unknown): GameState['offers'] {
-  const r = (v ?? {}) as { seen?: unknown; lastDate?: unknown };
+  const r = (v ?? {}) as { seen?: unknown; lastDate?: unknown; fy?: unknown };
   const seen = Array.isArray(r.seen) ? [...new Set((r.seen as unknown[]).filter((s): s is string => typeof s === 'string'))].slice(-100) : [];
-  return { seen, lastDate: typeof r.lastDate === 'string' ? r.lastDate : '' };
+  const out: GameState['offers'] = { seen, lastDate: typeof r.lastDate === 'string' ? r.lastDate : '' };
+  const fy: Record<string, number> = {};
+  for (const k of ['3', '5', '10']) {
+    const n = (r.fy as Record<string, unknown> | undefined)?.[k];
+    if (typeof n === 'number' && Number.isFinite(n) && n > 0) fy[k] = n;
+  }
+  return Object.keys(fy).length ? { ...out, fy } : out;
 }
 
 export function deserialize(json: string, content: Content): GameState {
@@ -826,7 +836,7 @@ export function deserialize(json: string, content: Content): GameState {
     alliance: sanitizeAlliance(raw.alliance),
     cases: sanitizeCases(raw.cases),
     postcards: sanitizePostcards(raw.postcards),
-    missions: sanitizeMissions(raw.missions),
+    missions: sanitizeMissions(raw.missions, (raw.entitlements as { travelAgent?: unknown } | undefined)?.travelAgent === true),
     pets: sanitizePets(raw.pets),
     seats: sanitizeSeats(raw.seats),
     promoted: sanitizePromoted(raw.promoted, knownCardIds),

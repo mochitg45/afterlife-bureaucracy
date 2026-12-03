@@ -36,13 +36,16 @@ export interface CardTileProps {
   shards?: number;
   /** Portrait size in px; the 10-pull grid shrinks it so ten cards fit one phone screen. */
   size?: number;
+  /** Promoted at ★5: a gold frame. */
+  promoted?: boolean;
 }
 
 /** A single personnel card: portrait, name, rarity and (if owned) star rank. Unowned cards show
  * the blank "soul" silhouette instead of the card's own character, since the player hasn't met them yet. */
-export function CardTile({ card, stars, owned, equipped = false, onClick, shards, size = 48 }: CardTileProps) {
+export function CardTile({ card, stars, owned, equipped = false, onClick, shards, size = 48, promoted = false }: CardTileProps) {
   const classes = ['tile', `rarity-${card.rarity}`, owned ? 'owned' : 'locked'];
   if (equipped) classes.push('equipped');
+  if (promoted) classes.push('promoted');
   const h = idHash(card.id);
   // Badge pinned to the corkboard: tilt -3..+3 degrees and one of four pin colours, per card id.
   const style = { '--tilt': `${((h % 7) - 3) * 0.9}deg`, '--pin': `var(--pin-${h % 4})` } as CSSProperties;

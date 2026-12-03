@@ -1,6 +1,6 @@
 import type { GameState } from './state';
 import type { ProductId } from '../platform/billing';
-import { starterPackEligible } from './entitlements';
+import { MILESTONE_PACKS, starterPackEligible } from './entitlements';
 import { PREMIUM_STAFF, ownsPremium, onSale } from './premium';
 import { eventPool } from './events';
 
@@ -22,9 +22,27 @@ export const OFFER_REVIEW_GAP_MS = 30 * 60_000;
 /** A new player's first session stays free of sales pitches, so the first offer waits for a later open. */
 export const FIRST_OFFER_AFTER_MS = 3_600_000;
 
+/** A milestone offer stays up this long after the player first reaches its Fiscal Year. */
+export const MILESTONE_OFFER_MS = 48 * 3_600_000;
+
+/** Notes the first time the player reaches a milestone Fiscal Year (3, 5, 10); later visits change nothing. */
+export function stampMilestone(state: GameState, nowWall: number): GameState {
+  const m = MILESTONE_PACKS.find((p) => p.fy === state.fiscalYear);
+  if (!m || state.offers.fy?.[m.fy] !== undefined) return state;
+  return { ...state, offers: { ...state.offers, fy: { ...state.offers.fy, [m.fy]: nowWall } } };
+}
+
+/** Whether this milestone pack can be bought right now: inside its 48 hours and not bought yet. */
+export function milestoneOpen(state: GameState, product: ProductId, nowWall: number): boolean {
+  const m = MILESTONE_PACKS.find((p) => p.product === product);
+  const at = m && state.offers.fy?.[m.fy];
+  return !!m && !!at && nowWall >= at && nowWall - at < MILESTONE_OFFER_MS && !state.entitlements.firstBuyUsed[product];
+}
+
 /** Every offer the player could take right now, most time-limited first. */
 export function offerCandidates(state: GameState, nowWall: number, runningEventId: string | null): Offer[] {
   const out: Offer[] = [];
+  for (const m of MILESTONE_PACKS) if (milestoneOpen(state, m.product, nowWall)) out.push({ id: `fy${m.fy}`, product: m.product });
   // Limited items (Pumpkat at Halloween, Jinglepup and Snowfawn at Christmas) lead while their event runs.
   for (const def of PREMIUM_STAFF) {
     if (def.saleEvent && onSale(def, runningEventId) && !ownsPremium(state, def.id)) out.push({ id: def.id, product: def.product });

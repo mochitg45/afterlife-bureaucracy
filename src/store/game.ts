@@ -36,7 +36,7 @@ import { requestReview, shouldAskForReview, reviewAllowed } from '../platform/re
 import { useTestAds } from '../platform/adUnits';
 import { track, trackSession, noteAway } from '../platform/analytics';
 import { collectMission as collectMissionEngine, recallMission as recallMissionEngine, startMission as startMissionEngine, type MissionReward } from '../engine/missions';
-import { CARE_KINDS, CARE_MS, adoptPet as adoptPetEngine, givePetCare, petCare, petLevel, type CareKind } from '../engine/petcare';
+import { CARE_KINDS, CARE_MS, adoptPet as adoptPetEngine, careWait, givePetCare, petCare, petLevel, type CareKind } from '../engine/petcare';
 import { petOnDuty } from '../engine/premium';
 import { initialSeats, seatCard as seatCardEngine } from '../engine/desks';
 import { mailPostcards, mailPostcardAfterAudit, openPostcard as openPostcardEngine, postcardSouls } from '../engine/postcards';
@@ -57,8 +57,9 @@ import { content as defaultContent, reviewTemplates } from '../data';
 import { nextReviewDelay, reputationTarget, stepScore, reputationMult, pickReview, addReview, respondTo, tierOf, REPLY_COUNT } from '../engine/reviews';
 import { openEverything } from '../engine/testUnlocks';
 import { setHapticsEnabled } from '../platform/haptics';
-import { adChestToday, chooseSide as chooseSideEngine, claimRivalry as claimRivalryEngine, countAd, grantPaperAd, grantRivalryDouble, openChest as openChestEngine, paperAdUsed, pickPaper as pickPaperEngine, promoteCard, rollRivalry, stampRivalry, PET_AD_PER_DAY, RIVALRY_AD_PER_DAY, type PaperKind, type PaperReward, type Side } from '../engine/extras';
+import { adChestToday, chooseSide as chooseSideEngine, claimRivalry as claimRivalryEngine, countAd, grantPaperAd, grantRivalryDouble, openChest as openChestEngine, paperAdUsed, paperAllowed, pickPaper as pickPaperEngine, promoteCard, rollRivalry, stampRivalry, PET_AD_PER_DAY, RIVALRY_AD_PER_DAY, type PaperKind, type PaperReward, type Side } from '../engine/extras';
 import { pickRivalry } from '../platform/rivalry';
+import { milestoneOpen, stampMilestone } from '../engine/offers';
 
 /** localStorage key (and `?event=` URL param) that runs an event now; see `readForceEvent`. */
 export const FORCE_EVENT_KEY = 'afterlife.forceEvent';
@@ -845,6 +846,7 @@ export function createGameStore(deps: StoreDeps) {
         unionUntilWall: Math.max(held.unionUntilWall, restored.unionUntilWall),
         starterPackBought: held.starterPackBought || restored.starterPackBought,
         firstBuyUsed,
+        ...(held.travelAgent || restored.travelAgent ? { travelAgent: true } : {}),
       };
       // Premium staff come back by product id; ownership only ever grows.
       const restoredPremium = PREMIUM_STAFF.filter((p) => restored.premiumProducts?.includes(p.product)).map((p) => p.id);
@@ -854,6 +856,7 @@ export function createGameStore(deps: StoreDeps) {
         merged.removeAds !== held.removeAds ||
         merged.unionUntilWall !== held.unionUntilWall ||
         merged.starterPackBought !== held.starterPackBought ||
+        !!merged.travelAgent !== !!held.travelAgent ||
         // By value, not by key count: a flag flipping true under an id the save already
         // carries leaves the count untouched and used to be dropped on the floor.
         Object.keys(merged.firstBuyUsed).some((id) => merged.firstBuyUsed[id] !== held.firstBuyUsed[id]);
@@ -1451,6 +1454,9 @@ export function createGameStore(deps: StoreDeps) {
         // The board would otherwise only move on an audit, which can be days apart.
         submitLifetimeScore(s.soulsLifetime);
         submitEventScore();
+        if (s.rivalry.side && s.rivalry.stamps > 0) void pickRivalry().submit(s.rivalry.week, s.rivalry.side, s.rivalry.stamps);
+        // Last week's final stamps, in case the week turned before they were sent.
+        if (s.rivalry.pending) void pickRivalry().submit(s.rivalry.pending.week, s.rivalry.pending.side, s.rivalry.pending.stamps);
         void get().flushAlliance();
         noteAway();
         await get().save();
@@ -1835,7 +1841,8 @@ export function createGameStore(deps: StoreDeps) {
         // Through `apply`, like every other write: filing the audit is what satisfies the
         // "file N audits" achievement and the story beats keyed to the fiscal year, so they
         // have to unlock in this same call rather than waiting for the next tick to notice.
-        apply(get().clockSuspect ? r.state : mailPostcardAfterAudit(r.state, clock.wall()), {
+        const audited = stampMilestone(r.state, clock.wall());
+        apply(get().clockSuspect ? audited : mailPostcardAfterAudit(audited, clock.wall()), {
           lastAudit: { sealsGained: r.sealsGained, fiscalYear: r.fiscalYear },
           queueLine: pick(dept.queue, ''),
           memoLine: pick(memoPool(dept, r.state.fiscalYear, r.state.storySeen), ''),
@@ -1962,6 +1969,19 @@ export function createGameStore(deps: StoreDeps) {
             return s.adState.dailySkipDate !== dayKey(wall);
           case 'visitor':
             return get().pendingVisitor !== null;
+          case 'rush-round':
+            // Once per break: the break is named by its own deadline.
+            return !rushAvailable(s.rush, wall) && s.adChest.rushFor !== s.rush.cooldownUntil;
+          case 'pet-care':
+            return !!petOnDuty(s) && adChestToday(s, wall).petN < PET_AD_PER_DAY
+              && CARE_KINDS.some((k) => careWait(s, petOnDuty(s)!.id, k, wall) > 0);
+          case 'paper-extra':
+            // Union members already have the second pick for free.
+            return !paperAdUsed(s, wall) && paperAllowed(s, wall) < 2;
+          case 'rivalry-double': {
+            const r = rollRivalry(s, wall).rivalry;
+            return !!r.side && adChestToday(s, wall).rivalryN < RIVALRY_AD_PER_DAY;
+          }
           default:
             return false;
         }
@@ -2003,7 +2023,8 @@ export function createGameStore(deps: StoreDeps) {
         const wall = clock.wall();
         const today = dayKey(wall);
         const base = get().state;
-        let next: GameState = { ...base, stats: { ...base.stats, adsWatched: base.stats.adsWatched + 1 } };
+        let next: GameState = countAd({ ...base, stats: { ...base.stats, adsWatched: base.stats.adsWatched + 1 } }, wall,
+          placement === 'pet-care' ? 'petN' : placement === 'rivalry-double' ? 'rivalryN' : undefined);
         let extra: Partial<GameStore> = {};
         switch (placement) {
           case 'offline-double': {
@@ -2035,6 +2056,24 @@ export function createGameStore(deps: StoreDeps) {
             if (skipped !== next) next = { ...skipped, adState: { ...skipped.adState, dailySkipDate: today } };
             break;
           }
+          case 'rush-round':
+            // One more round now; that round starts the next break as usual.
+            next = { ...next, rush: { rounds: RUSH_ROUNDS - 1, cooldownUntil: 0 }, adChest: { ...next.adChest, rushFor: base.rush.cooldownUntil } };
+            break;
+          case 'pet-care': {
+            const pet = petOnDuty(next);
+            if (pet) {
+              const c = petCare(next, pet.id);
+              next = { ...next, pets: { ...next.pets, care: { ...next.pets.care, [pet.id]: { ...c, feed: 0, brush: 0, walk: 0 } } } };
+            }
+            break;
+          }
+          case 'paper-extra':
+            next = grantPaperAd(next, wall);
+            break;
+          case 'rivalry-double':
+            next = grantRivalryDouble(rollRivalry(next, wall), wall);
+            break;
           case 'visitor': {
             const v = get().pendingVisitor;
             if (v) {
@@ -2056,6 +2095,8 @@ export function createGameStore(deps: StoreDeps) {
         if (get().purchasePending) return 'error';
         // Eligibility is decided before the player is charged, never after.
         if (id === 'starter_pack' && !starterPackEligible(get().state, clock.wall())) return 'error';
+        if (id.startsWith('milestone_') && !milestoneOpen(get().state, id, clock.wall())) return 'error';
+        if (id === 'travel_agent' && get().state.entitlements.travelAgent) return 'error';
         if (id === 'weekly_pass' || id === 'holiday_pass') {
           const ev = get().state.event;
           if (!ev || ev.pass || eventPool(ev.key) !== (id === 'weekly_pass' ? 'weekly' : 'special')) return 'error';
@@ -2087,7 +2128,7 @@ export function createGameStore(deps: StoreDeps) {
         await get().save();
         // Reported on what the store said this account owns, not on whether the merge moved
         // anything: restoring onto a device that already holds everything is still a success.
-        const owns = restored.removeAds || restored.unionUntilWall > 0 || restored.starterPackBought || !!restored.premiumProducts?.length;
+        const owns = restored.removeAds || restored.unionUntilWall > 0 || restored.starterPackBought || !!restored.premiumProducts?.length || !!restored.travelAgent;
         return owns ? 'ok' : 'none';
       },
 

@@ -11,6 +11,7 @@ import { RARITY_LABEL } from '../components/CardTile';
 import { Stars } from '../components/Stars';
 import { Character } from '../characters/Character';
 import { Modal } from '../components/Modal';
+import { canPromote, isPromoted, promoteCost, PROMO_MULT } from '../../engine/extras';
 
 /** Formats a percentage bonus with the tenths-of-a-percent rounding the rest of the UI uses. */
 function pct(value: number): string {
@@ -56,6 +57,9 @@ export function CardSheet({ cardId, onClose }: { cardId: string; onClose: () => 
   const slots = equipSlots({ perks }, content);
   const full = !isEquipped && equipped.length >= slots;
   const away = useGame((s) => onMission(s.state, cardId));
+  const promoted = useGame((s) => isPromoted(s.state, cardId));
+  const mayPromote = useGame((s) => canPromote(s.state, content, cardId));
+  const promote = useGame((s) => s.promote);
   const shards = useGame((s) => s.state.cardShards[cardId] ?? 0);
   const spares = useGame((s) => s.state.cardSpares[cardId] ?? 0);
   const canExchange = stars >= MAX_STARS && card.rarity !== 'executive' && spares >= EXCHANGE_COST;
@@ -74,7 +78,7 @@ export function CardSheet({ cardId, onClose }: { cardId: string; onClose: () => 
         )}
       </div>
       <p>{card.flavor}</p>
-      <p>{t('card.bonusNow', { line: bonusLine(card, stars) })}</p>
+      <p>{t('card.bonusNow', { line: bonusLine(card, stars * (promoted ? PROMO_MULT : 1)) })}</p>
       {stars < MAX_STARS && <p>{t('card.nextStar', { line: bonusLine(card, stars + 1) })}</p>}
       {!keptCard(card) ? <p className="sub brass">{t('card.eventActive')}</p> : <div className="modal-actions">
         <button
@@ -89,6 +93,12 @@ export function CardSheet({ cardId, onClose }: { cardId: string; onClose: () => 
         </button>
         {away ? <span className="sub warn">{t('missions.away')}</span> : full && <span className="sub warn">{t('card.noLanyard')}</span>}
       </div>}
+      {promoted ? <p className="sub brass">{t('card.promoted')}</p> : stars >= MAX_STARS && keptCard(card) && (
+        <div className="modal-actions">
+          <button className="btn" disabled={!mayPromote} onClick={() => promote(cardId)}>{t('card.promote', { cost: promoteCost(content, cardId) })}</button>
+          <span className="sub">{t('card.promoteNote')}</span>
+        </div>
+      )}
       {canExchange && (
         <div className="modal-actions">
           <button className="btn" onClick={() => setOutcome(exchange(cardId))}>

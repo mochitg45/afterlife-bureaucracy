@@ -7,6 +7,7 @@ import type { ProductId } from '../platform/billing';
 import { grantVouchersExact } from './vouchers';
 import { buyEventPass } from './events';
 import { grantPremium, premiumForProduct } from './premium';
+import { bankCard, keptCard } from './gacha';
 
 /** Union Membership: +25% on everything the office earns, for as long as it runs. */
 export const UNION_GLOBAL_MULT = 1.25;
@@ -43,6 +44,29 @@ export const VOUCHER_PACKS: Partial<Record<ProductId, number>> = {
   vouchers_120: 1200,
   vouchers_300: 3000,
 };
+
+/**
+ * Milestone offers: a one-time pack offered for 48 hours after the player first reaches Fiscal
+ * Year 3, 5 and 10 (see offers.ts). Vouchers and treats are exact; the card is the first kept card
+ * of that rarity the player does not own yet (or one more copy of their least-starred one).
+ */
+export const MILESTONE_PACKS: readonly { fy: number; product: ProductId; vouchers: number; treats: number; rarity: 'senior' | 'executive' }[] = [
+  { fy: 3, product: 'milestone_fy3', vouchers: 400, treats: 10, rarity: 'senior' },
+  { fy: 5, product: 'milestone_fy5', vouchers: 700, treats: 20, rarity: 'senior' },
+  { fy: 10, product: 'milestone_fy10', vouchers: 1500, treats: 40, rarity: 'executive' },
+];
+export const milestonePack = (id: ProductId) => MILESTONE_PACKS.find((m) => m.product === id);
+
+/** The card a milestone pack guarantees: a new one if any is left, else the least-starred. */
+export function milestoneCard(state: Pick<GameState, 'cards'>, content: Content, rarity: string): string | undefined {
+  const pool = content.cards.filter((c) => c.rarity === rarity && keptCard(c));
+  const fresh = pool.find((c) => !(c.id in state.cards));
+  if (fresh) return fresh.id;
+  return [...pool].sort((a, b) => (state.cards[a.id] ?? 0) - (state.cards[b.id] ?? 0))[0]?.id;
+}
+
+/** Travel Agent: a 4th Field Mission slot, and every trip 25% shorter, for good. */
+export const ownsTravelAgent = (state: EntitlementHolder): boolean => state.entitlements.travelAgent === true;
 
 /** Only the field every check below reads, so a React caller can subscribe to it alone. */
 export type EntitlementHolder = Pick<GameState, 'entitlements'>;
@@ -107,6 +131,29 @@ export function applyPurchase(
       return buyEventPass(next, content, 'special');
     case 'remove_ads':
       return { ...next, entitlements: { ...next.entitlements, removeAds: true } };
+    case 'travel_agent':
+      return { ...next, entitlements: { ...next.entitlements, travelAgent: true } };
+    case 'milestone_fy3':
+    case 'milestone_fy5':
+    case 'milestone_fy10': {
+      const m = milestonePack(id)!;
+      const withVouchers = grantVouchersExact(next, m.vouchers);
+      const cards = { ...withVouchers.cards };
+      const cardShards = { ...withVouchers.cardShards };
+      const cardSpares = { ...withVouchers.cardSpares };
+      const card = milestoneCard(withVouchers, content, m.rarity);
+      const kc = card ? bankCard(content, cards, cardShards, cardSpares, card, withVouchers.kc, kcPerSec).kc : withVouchers.kc;
+      return {
+        ...withVouchers,
+        cards,
+        cardShards,
+        cardSpares,
+        kc,
+        pets: { ...withVouchers.pets, treats: withVouchers.pets.treats + m.treats },
+        // Bought once: the offer never comes back.
+        entitlements: { ...withVouchers.entitlements, firstBuyUsed: { ...withVouchers.entitlements.firstBuyUsed, [id]: true } },
+      };
+    }
     case 'union_monthly':
       // Renewing early extends the term rather than restarting it; renewing after a lapse
       // starts from now, so a lapsed month is never paid for twice.

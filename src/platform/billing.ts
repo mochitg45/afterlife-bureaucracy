@@ -24,7 +24,11 @@ export type ProductId =
   | 'cerberus_bundle'
   | 'pumpkat_bundle'
   | 'jinglepup_bundle'
-  | 'snowfawn_bundle';
+  | 'snowfawn_bundle'
+  | 'travel_agent'
+  | 'milestone_fy3'
+  | 'milestone_fy5'
+  | 'milestone_fy10';
 
 export const PRODUCT_IDS: readonly ProductId[] = [
   'vouchers_10',
@@ -46,6 +50,10 @@ export const PRODUCT_IDS: readonly ProductId[] = [
   'pumpkat_bundle',
   'jinglepup_bundle',
   'snowfawn_bundle',
+  'travel_agent',
+  'milestone_fy3',
+  'milestone_fy5',
+  'milestone_fy10',
 ] as const;
 
 /**
@@ -107,6 +115,8 @@ export interface Restored {
   starterPackBought: boolean;
   /** Product ids of premium-staff bundles this account has bought (non-consumable). */
   premiumProducts?: string[];
+  /** Travel Agent (non-consumable) is owned. */
+  travelAgent?: boolean;
 }
 export interface Billing {
   init(): Promise<void>;
@@ -153,6 +163,10 @@ const WEB_CATALOGUE: Record<ProductId, { price: string; title: string }> = {
   pumpkat_bundle: { price: '$2.99', title: t('product.pumpkat_bundle') },
   jinglepup_bundle: { price: '$2.99', title: t('product.jinglepup_bundle') },
   snowfawn_bundle: { price: '$2.99', title: t('product.snowfawn_bundle') },
+  travel_agent: { price: '$4.99', title: t('product.travel_agent') },
+  milestone_fy3: { price: '$2.99', title: t('product.milestone_fy3') },
+  milestone_fy5: { price: '$4.99', title: t('product.milestone_fy5') },
+  milestone_fy10: { price: '$9.99', title: t('product.milestone_fy10') },
 };
 
 /**
@@ -191,6 +205,7 @@ function readEntitlements(customerInfo: CustomerInfo): Restored {
     unionUntilWall: union?.isActive ? (union.expirationDateMillis ?? UNION_NO_EXPIRY_WALL) : 0,
     starterPackBought: (customerInfo.allPurchasedProductIdentifiers ?? []).includes('starter_pack'),
     premiumProducts: (customerInfo.allPurchasedProductIdentifiers ?? []).filter((p) => PREMIUM_STAFF.some((s) => s.product === p)),
+    travelAgent: (customerInfo.allPurchasedProductIdentifiers ?? []).includes('travel_agent'),
   };
 }
 

@@ -3,6 +3,7 @@ import type { Content } from './content';
 import type { GameState } from './state';
 import { dayKey } from './dailies';
 import { allianceWeek } from './alliance';
+import { unionActive } from './entitlements';
 
 /* ================================================================= Card Promotions */
 
@@ -66,8 +67,9 @@ export function paperToday(wall: number): { day: string; headline: number; optio
 /** Today's picks so far (yesterday's do not count). */
 export const paperPicks = (s: Pick<GameState, 'paper'>, wall: number): PaperKind[] => (s.paper.day === dayKey(wall) ? s.paper.picks : []);
 export const paperAdUsed = (s: Pick<GameState, 'paper'>, wall: number): boolean => s.paper.day === dayKey(wall) && s.paper.adUsed;
-export const paperAllowed = (s: Pick<GameState, 'paper'>, wall: number): number => (paperAdUsed(s, wall) ? 2 : 1);
-export const paperUnread = (s: Pick<GameState, 'paper'>, wall: number): boolean => paperPicks(s, wall).length < paperAllowed(s, wall);
+/** One pick a day; two after the rewarded ad, or for free while the Union Membership runs. */
+export const paperAllowed = (s: Pick<GameState, 'paper' | 'entitlements'>, wall: number): number => (paperAdUsed(s, wall) || unionActive(s, wall) ? 2 : 1);
+export const paperUnread = (s: Pick<GameState, 'paper' | 'entitlements'>, wall: number): boolean => paperPicks(s, wall).length < paperAllowed(s, wall);
 export const paperBoostMult = (s: Pick<GameState, 'paper'>, wall: number): number => (s.paper.boostUntil > wall ? 1 + PAPER_BOOST : 1);
 
 export interface PaperReward { kind: PaperKind; vouchers: number; treats: number; souls: Decimal }
@@ -196,15 +198,22 @@ export function countAd(s: GameState, wall: number, field?: 'petN' | 'rivalryN')
   return { ...s, adChest: { ...c, ads: c.ads + 1, ...(field ? { [field]: c[field] + 1 } : {}) } };
 }
 
+/** A tier's payout: doubled while the Union Membership runs. */
+export function chestTier(s: Pick<GameState, 'entitlements'>, index: number, wall: number): { ads: number; vouchers: number; treats: number } {
+  const t = AD_CHEST_TIERS[index];
+  const k = unionActive(s, wall) ? 2 : 1;
+  return { ads: t.ads, vouchers: t.vouchers * k, treats: t.treats * k };
+}
+
 export const chestClaimable = (s: Pick<GameState, 'adChest'>, wall: number): number[] => {
   const c = adChestToday(s, wall);
   return AD_CHEST_TIERS.map((t, i) => (c.ads >= t.ads && !c.opened.includes(i) ? i : -1)).filter((i) => i >= 0);
 };
 
-export function openChest(s: GameState, index: number, wall: number): { state: GameState; tier: (typeof AD_CHEST_TIERS)[number] | null } {
+export function openChest(s: GameState, index: number, wall: number): { state: GameState; tier: ReturnType<typeof chestTier> | null } {
   if (!chestClaimable(s, wall).includes(index)) return { state: s, tier: null };
   const c = adChestToday(s, wall);
-  const tier = AD_CHEST_TIERS[index];
+  const tier = chestTier(s, index, wall);
   return {
     state: { ...s, vouchers: s.vouchers + tier.vouchers, pets: { ...s.pets, treats: s.pets.treats + tier.treats }, adChest: { ...c, opened: [...c.opened, index] } },
     tier,
