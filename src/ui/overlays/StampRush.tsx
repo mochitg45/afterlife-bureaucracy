@@ -1,8 +1,8 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react';
 import type Decimal from 'break_infinity.js';
 import { t } from '../../i18n';
 import { useGame, TRAINING_DONE } from '../../store/game';
-import { RUSH_SECONDS, RUSH_ROUNDS, comboMult, rushAvailable } from '../../engine/rush';
+import { RUSH_SECONDS, RUSH_ROUNDS, RUSH_COOLDOWN_MS, comboMult, rushAvailable } from '../../engine/rush';
 import { formatNumber } from '../../engine/format';
 import { fmtLeft } from '../format';
 import { track } from '../../platform/analytics';
@@ -54,12 +54,26 @@ export function StampRushEntry() {
   if (!trained) return null;
   return (
     <>
-      <div className="card rush-entry">
-        <div>
-          <strong>{t('rush.title')}</strong>
-          <div className="sub">{ready ? t('rush.sub') : t('rush.cooldown', { time: fmtLeft(rush.cooldownUntil - now) })}</div>
+      <div className={'card rush-entry' + (ready ? ' ready' : ' resting')}
+        style={{ '--rush-bg': `url(${import.meta.env.BASE_URL}art/ui/rush-desk.webp)` } as CSSProperties}>
+        {/* The three kinds of form fanned out: what the rush is about, at a glance. */}
+        <div className="rush-entry-forms" aria-hidden="true">
+          {(['red', 'gold', 'normal'] as const).map((k) => <img key={k} src={`${import.meta.env.BASE_URL}art/ui/rush-form-${k}.webp`} alt="" draggable={false} />)}
         </div>
-        <button className="btn btn-primary" disabled={!ready} onClick={() => setOpen(true)}>{t('rush.open')}</button>
+        <div className="rush-entry-text">
+          <strong>{t('rush.title')}</strong>
+          <span className="sub">{ready ? t('rush.sub') : t('rush.cooldown', { time: fmtLeft(rush.cooldownUntil - now) })}</span>
+          {ready ? (
+            <span className="rush-pips" role="img" aria-label={t('rush.roundsLeft', { n: RUSH_ROUNDS - rush.rounds })}>
+              {Array.from({ length: RUSH_ROUNDS }, (_, i) => <i key={i} className={i < RUSH_ROUNDS - rush.rounds ? 'on' : ''} />)}
+            </span>
+          ) : (
+            <span className="rush-cool" aria-hidden="true">
+              <i style={{ width: `${Math.min(100, Math.max(0, 100 - ((rush.cooldownUntil - now) / RUSH_COOLDOWN_MS) * 100))}%` }} />
+            </span>
+          )}
+        </div>
+        <button className="btn btn-primary rush-go" disabled={!ready} onClick={() => setOpen(true)}>{t('rush.open')}</button>
       </div>
       {open && <StampRush onClose={() => setOpen(false)} />}
     </>
