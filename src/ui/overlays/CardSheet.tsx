@@ -60,14 +60,15 @@ export function CardSheet({ cardId, onClose }: { cardId: string; onClose: () => 
   const promoted = useGame((s) => isPromoted(s.state, cardId));
   const mayPromote = useGame((s) => canPromote(s.state, content, cardId));
   const promote = useGame((s) => s.promote);
+  const [justPromoted, setJustPromoted] = useState(false);
   const shards = useGame((s) => s.state.cardShards[cardId] ?? 0);
   const spares = useGame((s) => s.state.cardSpares[cardId] ?? 0);
   const canExchange = stars >= MAX_STARS && card.rarity !== 'executive' && spares >= EXCHANGE_COST;
 
   return (
     <Modal open title={card.name} label={t('card.label', { name: card.name, title: card.title })} onClose={onClose}>
-      <div className="card-sheet-head">
-        <Character id={card.character} art={card.id} mood="ok" size={96} />
+      <div className={'card-sheet-head' + (promoted ? ' promoted' : '') + (justPromoted ? ' just' : '')}>
+        <span className="cs-portrait"><Character id={card.character} art={card.id} mood="ok" size={96} /></span>
         <span className="sub">{card.title}</span>
         <span className="sub">{RARITY_LABEL[card.rarity]}</span>
         <Stars stars={stars} className="tile-stars" />
@@ -93,9 +94,9 @@ export function CardSheet({ cardId, onClose }: { cardId: string; onClose: () => 
         </button>
         {away ? <span className="sub warn">{t('missions.away')}</span> : full && <span className="sub warn">{t('card.noLanyard')}</span>}
       </div>}
-      {promoted ? <p className="sub brass">{t('card.promoted')}</p> : stars >= MAX_STARS && keptCard(card) && (
-        <div className="modal-actions">
-          <button className="btn" disabled={!mayPromote} onClick={() => promote(cardId)}>{t('card.promote', { cost: promoteCost(content, cardId) })}</button>
+      {promoted ? <p className={'cs-promoted' + (justPromoted ? ' just' : '')} role="status">{t('card.promoted')}</p> : stars >= MAX_STARS && keptCard(card) && (
+        <div className={'modal-actions cs-promote' + (mayPromote ? ' ready' : '')}>
+          <button className="btn" disabled={!mayPromote} onClick={() => { promote(cardId); setJustPromoted(true); }}>{t('card.promote', { cost: promoteCost(content, cardId) })}</button>
           <span className="sub">{t('card.promoteNote')}</span>
         </div>
       )}

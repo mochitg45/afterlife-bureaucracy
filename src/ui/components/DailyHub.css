@@ -149,7 +149,23 @@
 /* ============================================================ shared */
 .rush-entry-ad { grid-column: 1 / -1; display: flex; justify-content: flex-end; }
 .rush-entry-ad .btn { color: var(--ink); }
-.tile.promoted { box-shadow: 0 0 0 2px #e3b33c, 0 0 10px rgb(227 179 60 / .7); }
+/* promoted cards: a gold frame with a star corner on the tile, a ray burst behind the portrait in the sheet */
+.tile.promoted, .personnel .tile.tile.promoted { position: relative; border-color: #d4a73a; background: linear-gradient(180deg, #fffaf0, #f9e8b4); box-shadow: inset 0 0 0 2px #fff4c4, 0 0 0 2px #e3b33c, 0 0 12px rgb(227 179 60 / .7); }
+.personnel .tile.tile.promoted { border-top-color: #e3b33c; }
+.tile.promoted::after { content: '★'; position: absolute; top: -8px; left: -8px; z-index: 2; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; border: 2px solid #7a5e28; background: radial-gradient(circle at 40% 35%, #fff2b8, #e3b33c 60%, #b48a38); color: #7a3b10; font-size: 12px; line-height: 1; box-shadow: 0 2px 0 rgb(0 0 0 / .25); }
+.cs-portrait { position: relative; display: grid; place-items: center; width: 124px; height: 124px; }
+.cs-portrait > * { position: relative; z-index: 1; }
+.card-sheet-head.promoted .cs-portrait::before { content: ''; position: absolute; inset: 0; border-radius: 50%; background: repeating-conic-gradient(rgb(255 214 110 / .75) 0 10deg, rgb(255 240 190 / .15) 10deg 20deg); mask: radial-gradient(circle, #000 40%, transparent 70%); animation: cs-spin 18s linear infinite; }
+.card-sheet-head.promoted .cs-portrait::after { content: ''; position: absolute; inset: 10px; border-radius: 50%; border: 4px double #d4a73a; box-shadow: 0 0 14px rgb(227 179 60 / .6); }
+.card-sheet-head.just .cs-portrait { animation: dh-burst 700ms var(--ease-out) both; }
+.cs-promote { flex-wrap: wrap; padding: 10px; border: 2px dashed #c9a13c; border-radius: 10px; background: linear-gradient(180deg, #fffaf0, #f7e7b0); }
+.cs-promote.ready .btn { background: linear-gradient(180deg, #ffe08a, #d9a73c); border-color: #7a5e28; color: #2a1c12; box-shadow: 0 3px 0 #7a5e28; animation: rush-entry-pulse 2.4s ease-in-out infinite; }
+.cs-promoted { position: relative; isolation: isolate; align-self: center; width: fit-content; max-width: calc(100% - 40px); margin: 6px auto; padding: 6px 16px; border: 2px solid #7a5e28; background: linear-gradient(180deg, #ffe08a, #d9a73c); color: #2a1c12; font-family: var(--font-display); font-size: 15px; text-align: center; box-shadow: 0 3px 0 rgb(0 0 0 / .25); }
+.cs-promoted::before, .cs-promoted::after { content: ''; position: absolute; top: 6px; bottom: -6px; width: 16px; z-index: -1; background: #b48a38; border: 2px solid #7a5e28; }
+.cs-promoted::before { left: -14px; clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, 40% 50%); }
+.cs-promoted::after { right: -14px; clip-path: polygon(0 0, 100% 0, 60% 50%, 100% 100%, 0 100%); }
+.cs-promoted.just { animation: dh-stamp 420ms var(--ease-out) both; }
+@keyframes cs-spin { to { rotate: 360deg; } }
 @keyframes dh-pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.1); } }
 @keyframes dh-stamp { from { scale: 2.4; opacity: 0; } 70% { scale: .92; opacity: 1; } to { scale: 1; opacity: 1; } }
 @keyframes dh-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
@@ -161,6 +177,7 @@
 @keyframes dh-pop { from { transform: scale(.6); opacity: 0; } 60% { transform: scale(1.08); opacity: 1; } to { transform: none; } }
 @media (prefers-reduced-motion: reduce) {
   .dh-tier.ready .dh-tier-seal, .dh-tier.done.burst .dh-tier-seal, .dh-chest.ready .dh-lid, .dh-chest.opened .dh-lid, .dh-chest .dh-paid, .dh-option.fresh .dh-taken,
+  .card-sheet-head.promoted .cs-portrait::before, .card-sheet-head.just .cs-portrait, .cs-promote.ready .btn, .cs-promoted.just,
   .dh-side-heaven img, .dh-side-hell img, .dh-rivalry.doubling .dh-badge, .dh-rivalry.doubling .dh-bar::after, .dh-claim { animation: none; }
   .dh-heaven, .dh-knot, .dh-fill, .dh-option, .dh-tug-seal { transition: none; }
 }
