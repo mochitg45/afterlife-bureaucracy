@@ -121,7 +121,7 @@ describe('CardSheet', () => {
 
   it('prints the bonus the engine would actually apply, for every card at every star', () => {
     // The sheet's bonusLine() re-does the `value * stars` maths that gacha.ts's multipliers
-    // do, and the two were only kept in step by inspection. This walks all 30 cards at stars
+    // do, and the two were only kept in step by inspection. This walks every card at stars
     // 1-5 and checks the printed number against what equipping that card really pays.
     for (const card of content.cards) {
       for (let stars = 1; stars <= 5; stars++) {

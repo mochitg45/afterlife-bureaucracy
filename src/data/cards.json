@@ -9,6 +9,8 @@
   { "id": "c-temp-stapler", "name": "Temp Stapler", "title": "Rented By The Hour", "rarity": "temp", "dept": "intake", "character": "c-temp-stapler", "effect": { "type": "clickMult", "value": 0.02 }, "flavor": "Jams on Fridays." },
   { "id": "c-temp-voucher", "name": "Petty Cash Temp", "title": "Receipts, Mostly", "rarity": "temp", "dept": "intake", "character": "c-temp-voucher", "effect": { "type": "voucherMult", "value": 0.03 }, "flavor": "Keeps every receipt. Loses the drawer." },
   { "id": "c-temp-night", "name": "Night Temp", "title": "Graveyard, Literally", "rarity": "temp", "dept": "limbo", "character": "c-temp-night", "effect": { "type": "offlineCapHours", "value": 0.5 }, "flavor": "Nobody told them to go home." },
+  { "id": "c-ghost-it", "name": "Byte", "title": "IT Support (Deceased)", "rarity": "temp", "dept": "intake", "character": "c-ghost-it", "effect": { "type": "clickMult", "value": 0.02 }, "flavor": "Have you tried haunting it off and on?" },
+  { "id": "c-cherub-mail", "name": "Pip", "title": "Cherub, Interoffice Mail", "rarity": "temp", "dept": "heaven", "character": "c-cherub-mail", "effect": { "type": "deptMult", "dept": "heaven", "value": 0.05 }, "flavor": "Neither rain nor sleet nor eternity." },
 
   { "id": "c-petra-keys", "name": "Petra", "title": "Gatekeeper, Tenured", "rarity": "fulltime", "dept": "heaven", "character": "c-petra-keys", "effect": { "type": "deptMult", "dept": "heaven", "value": 0.12 }, "flavor": "Found the list. Lost the keys." },
   { "id": "c-malphas-forks", "name": "Malphas", "title": "Pitchfork Logistics, Senior", "rarity": "fulltime", "dept": "hell", "character": "c-malphas-forks", "effect": { "type": "deptMult", "dept": "hell", "value": 0.12 }, "flavor": "Every fork accounted for. One spoon at large." },
@@ -19,6 +21,8 @@
   { "id": "c-lilith-culture", "name": "Lilith from HR", "title": "People & Culture", "rarity": "fulltime", "dept": "hell", "character": "c-lilith-culture", "effect": { "type": "voucherMult", "value": 0.08 }, "flavor": "Culture is mandatory." },
   { "id": "c-nadia-odds", "name": "Nadia", "title": "Actuary, Next Lives", "rarity": "fulltime", "dept": "reincarnation", "character": "c-nadia-odds", "effect": { "type": "clickMult", "value": 0.06 }, "flavor": "Knows your odds. Won't say." },
   { "id": "c-forgot", "name": "The One Who Forgot", "title": "Resident Since Forever", "rarity": "fulltime", "dept": "limbo", "character": "c-forgot", "effect": { "type": "offlineCapHours", "value": 1 }, "flavor": "Meant to leave. Got comfortable." },
+  { "id": "c-demon-hr", "name": "Brimsley", "title": "HR Business Partner", "rarity": "fulltime", "dept": "hell", "character": "c-demon-hr", "effect": { "type": "deptMult", "dept": "hell", "value": 0.12 }, "flavor": "Your complaint is filed. Under kindling." },
+  { "id": "c-midwife", "name": "Nurse Olwen", "title": "Rebirth Midwife", "rarity": "fulltime", "dept": "reincarnation", "character": "c-midwife", "effect": { "type": "deptMult", "dept": "reincarnation", "value": 0.12 }, "flavor": "Push. Breathe. See you next life." },
 
   { "id": "c-bev-wings", "name": "Archangel Bev", "title": "Regional Manager", "rarity": "senior", "dept": "heaven", "character": "c-bev-wings", "effect": { "type": "deptMult", "dept": "heaven", "value": 0.3 }, "flavor": "Six wings, one clipboard." },
   { "id": "c-grax-fire", "name": "Foreman Grax", "title": "Furnace Operations", "rarity": "senior", "dept": "hell", "character": "c-grax-fire", "effect": { "type": "deptMult", "dept": "hell", "value": 0.3 }, "flavor": "Union rep. Also on fire." },
@@ -26,10 +30,12 @@
   { "id": "c-obroin", "name": "Registrar Ó Broin", "title": "Master of Records", "rarity": "senior", "dept": "limbo", "character": "c-obroin", "effect": { "type": "deptMult", "dept": "limbo", "value": 0.3 }, "flavor": "Knows where box 7 is." },
   { "id": "c-dave-cooked", "name": "Dave", "title": "Officially Cooked", "rarity": "senior", "dept": "intake", "character": "c-dave-cooked", "effect": { "type": "clickMult", "value": 0.15 }, "flavor": "Past clock-out. Past caring." },
   { "id": "c-grandma-liu", "name": "Grandma Liu", "title": "Snack Coordinator", "rarity": "senior", "dept": "intake", "character": "c-grandma-liu", "effect": { "type": "voucherMult", "value": 0.15 }, "flavor": "Brought snacks. Still needs stamping." },
+  { "id": "c-waiting-room", "name": "Miss Penumbra", "title": "Waiting Room Reception", "rarity": "senior", "dept": "limbo", "character": "c-waiting-room", "effect": { "type": "deptMult", "dept": "limbo", "value": 0.3 }, "flavor": "Take a number. They're all infinite." },
 
   { "id": "c-seraph-board", "name": "The Seraph Board", "title": "Steering Committee", "rarity": "executive", "dept": "heaven", "character": "c-seraph-board", "effect": { "type": "globalMult", "value": 0.08 }, "flavor": "Burns with holy fire and quarterly goals." },
   { "id": "c-duke-vassago", "name": "Duke Vassago", "title": "VP, Eternal Torment", "rarity": "executive", "dept": "hell", "character": "c-duke-vassago", "effect": { "type": "globalMult", "value": 0.08 }, "flavor": "Very senior. Very tired." },
   { "id": "c-bodhisattva", "name": "The Bodhisattva", "title": "Senior Advisor (Contract)", "rarity": "executive", "dept": "reincarnation", "character": "c-bodhisattva", "effect": { "type": "globalMult", "value": 0.08 }, "flavor": "Stays for the pension." },
   { "id": "c-keeper", "name": "The Keeper", "title": "Head of the Cabinet", "rarity": "executive", "dept": "limbo", "character": "c-keeper", "effect": { "type": "globalMult", "value": 0.08 }, "flavor": "Bigger on the inside." },
-  { "id": "c-auditor-true", "name": "The Auditor", "title": "Unbribed", "rarity": "executive", "dept": "intake", "character": "c-auditor-true", "effect": { "type": "globalMult", "value": 0.1 }, "flavor": "Has been asking questions." }
+  { "id": "c-auditor-true", "name": "The Auditor", "title": "Unbribed", "rarity": "executive", "dept": "intake", "character": "c-auditor-true", "effect": { "type": "globalMult", "value": 0.1 }, "flavor": "Has been asking questions." },
+  { "id": "c-seraph-cfo", "name": "Seraph Auriel", "title": "Chief Financial Seraph", "rarity": "executive", "dept": "heaven", "character": "c-seraph-cfo", "effect": { "type": "globalMult", "value": 0.08 }, "flavor": "Balances the books. Both of them." }
 ]
