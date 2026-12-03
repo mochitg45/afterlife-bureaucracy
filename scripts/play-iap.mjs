@@ -27,10 +27,21 @@ const products = [
   ['newyear_bundle', 4.99, 'New Year Bundle', 'The New Year pet Sparkler plus 300 Holiday Event Vouchers. The pet is yours to keep.'],
   ['holiday_pass', 3.99, 'Holiday Event Pass', 'Every reward on the running holiday event track pays 3x, including tiers already claimed.'],
   ['travel_agent', 4.99, 'Travel Agent', 'A 4th Field Mission slot for good, and every Field Mission takes 25% less time.'],
-  ['milestone_fy3', 2.99, 'Fiscal Year 3 Pack', '400 Requisition Vouchers, 10 pet treats and a Senior Staff card. Offered once, for 48 hours after reaching Fiscal Year 3.'],
-  ['milestone_fy5', 4.99, 'Fiscal Year 5 Pack', '700 Requisition Vouchers, 20 pet treats and a Senior Staff card. Offered once, for 48 hours after reaching Fiscal Year 5.'],
-  ['milestone_fy10', 9.99, 'Fiscal Year 10 Pack', '1,500 Requisition Vouchers, 40 pet treats and an Executive card. Offered once, for 48 hours after reaching Fiscal Year 10.'],
+  ['milestone_fy3', 2.99, 'Fiscal Year 3 Pack', '100 Requisition Vouchers, 10 pet treats and a Senior Staff card. Offered once, for 48 hours after reaching Fiscal Year 3.'],
+  ['milestone_fy5', 4.99, 'Fiscal Year 5 Pack', '200 Requisition Vouchers, 20 pet treats and a Senior Staff card. Offered once, for 48 hours after reaching Fiscal Year 5.'],
+  ['milestone_fy10', 9.99, 'Fiscal Year 10 Pack', '450 Requisition Vouchers, 40 pet treats and an Executive card. Offered once, for 48 hours after reaching Fiscal Year 10.'],
 ];
+
+// Products whose name and pitch live in the game's i18n get a listing in all 9 game languages
+// (title = product.<sku>, description = the key below, trimmed to Play's 200 chars by whole sentences).
+const LOCALES = { 'en-US': 'en', 'de-DE': 'de-DE', 'es-419': 'es-419', 'fr-FR': 'fr-FR', id: 'id', 'ja-JP': 'ja-JP', 'ko-KR': 'ko-KR', 'pt-BR': 'pt-BR', th: 'th' };
+const DESC_KEY = { travel_agent: 'store.travelAgentDesc', milestone_fy3: 'offer.fy3.pitch', milestone_fy5: 'offer.fy5.pitch', milestone_fy10: 'offer.fy10.pitch', sparkler_bundle: 'offer.sparkler.pitch', christmas_bundle: 'offer.christmas_bundle.pitch', newyear_bundle: 'offer.newyear_bundle.pitch' };
+const clip = (d) => { let p = d.split(/(?<=[.!?。！])\s*/); while (p.join(' ').length > 200 && p.length > 1) p = p.slice(0, -1); return p.join(' ').slice(0, 200); };
+const listingsFor = (sku, title, description) => !DESC_KEY[sku] ? [{ languageCode: 'en-US', title, description }]
+  : Object.entries(LOCALES).map(([languageCode, file]) => {
+    const j = JSON.parse(readFileSync(new URL(`../src/i18n/ui/${file}.json`, import.meta.url), 'utf8'));
+    return { languageCode, title: j[`product.${sku}`], description: clip(j[DESC_KEY[sku]]) };
+  });
 
 const base2 = `https://androidpublisher.googleapis.com/androidpublisher/v3/applications/${pkg}`;
 const money = (usd) => ({ currencyCode: 'USD', units: String(Math.floor(usd)), nanos: Math.round((usd % 1) * 1e9) });
@@ -40,7 +51,7 @@ for (const [sku, usd, title, description] of products.filter(([s]) => !only || s
   const configs = Object.values(conv.convertedRegionPrices).map((r) => ({ regionCode: r.regionCode, price: r.price, availability: 'AVAILABLE' }));
   const body = {
     packageName: pkg, productId: sku,
-    listings: [{ languageCode: 'en-US', title, description }],
+    listings: listingsFor(sku, title, description),
     purchaseOptions: [{ purchaseOptionId: 'buy', buyOption: { legacyCompatible: true }, regionalPricingAndAvailabilityConfigs: configs }],
   };
   const url = `${base2}/onetimeproducts/${sku}?allowMissing=true&updateMask=listings,purchaseOptions&regionsVersion.version=2025/03`;
