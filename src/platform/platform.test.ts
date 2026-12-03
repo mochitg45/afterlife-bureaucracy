@@ -19,6 +19,10 @@ describe('adUnits', () => {
       'free-pull': 'ca-app-pub-5130289288594607/3254618178',
       'daily-skip': 'ca-app-pub-5130289288594607/8562785171',
       visitor: 'ca-app-pub-5130289288594607/6310082380',
+      'rush-round': 'ca-app-pub-5130289288594607/5181787173',
+      'pet-care': 'ca-app-pub-5130289288594607/6638551103',
+      'paper-extra': 'ca-app-pub-5130289288594607/4878534844',
+      'rivalry-double': 'ca-app-pub-5130289288594607/1541925064',
     });
     expect(Object.keys(PRODUCTION_REWARDED_UNITS).sort()).toEqual([...AD_PLACEMENTS].sort());
   });

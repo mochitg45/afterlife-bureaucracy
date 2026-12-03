@@ -5,7 +5,7 @@ import { Capacitor } from '@capacitor/core';
  * the AdMob account never appears here. Source of truth: `docs/store/ids.md`.
  */
 
-export type AdPlacement = 'offline-double' | 'overtime-boost' | 'free-pull' | 'daily-skip' | 'visitor';
+export type AdPlacement = 'offline-double' | 'overtime-boost' | 'free-pull' | 'daily-skip' | 'visitor' | 'rush-round' | 'pet-care' | 'paper-extra' | 'rivalry-double';
 
 export const AD_PLACEMENTS: readonly AdPlacement[] = [
   'offline-double',
@@ -13,6 +13,10 @@ export const AD_PLACEMENTS: readonly AdPlacement[] = [
   'free-pull',
   'daily-skip',
   'visitor',
+  'rush-round',
+  'pet-care',
+  'paper-extra',
+  'rivalry-double',
 ] as const;
 
 /** AdMob app id — also mirrored in `android/app/src/main/AndroidManifest.xml`. */
@@ -25,6 +29,10 @@ export const PRODUCTION_REWARDED_UNITS: Record<AdPlacement, string> = {
   'free-pull': 'ca-app-pub-5130289288594607/3254618178',
   'daily-skip': 'ca-app-pub-5130289288594607/8562785171',
   visitor: 'ca-app-pub-5130289288594607/6310082380',
+  'rush-round': 'ca-app-pub-5130289288594607/5181787173',
+  'pet-care': 'ca-app-pub-5130289288594607/6638551103',
+  'paper-extra': 'ca-app-pub-5130289288594607/4878534844',
+  'rivalry-double': 'ca-app-pub-5130289288594607/1541925064',
 };
 
 /** AdMob iOS app id — also in `ios/App/App/Info.plist` (`GADApplicationIdentifier`). */
@@ -37,6 +45,11 @@ export const PRODUCTION_REWARDED_UNITS_IOS: Record<AdPlacement, string> = {
   'free-pull': 'ca-app-pub-5130289288594607/4899779866',
   'daily-skip': 'ca-app-pub-5130289288594607/3199685383',
   visitor: 'ca-app-pub-5130289288594607/3217840569',
+  // No iOS units of their own yet: the iOS build has none of these placements during the freeze.
+  'rush-round': 'ca-app-pub-5130289288594607/8414326922',
+  'pet-care': 'ca-app-pub-5130289288594607/3217840569',
+  'paper-extra': 'ca-app-pub-5130289288594607/4899779866',
+  'rivalry-double': 'ca-app-pub-5130289288594607/8414326922',
 };
 
 /**

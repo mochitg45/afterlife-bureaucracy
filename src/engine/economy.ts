@@ -10,6 +10,7 @@ import { premiumGlobalMult } from './premium';
 import { setBonusMult } from './sets';
 import { petCareMult } from './petcare';
 import { deskMult } from './desks';
+import { paperBoostMult } from './extras';
 
 export const COST_GROWTH = 1.15;
 export const PASSIVE_KC_FRACTION = 0.4;
@@ -126,7 +127,8 @@ export function globalMult(state: GameState, content: Content, nowWall: number, 
     .mul(unionGlobalMult(state, nowWall))
     .mul(premiumGlobalMult(state))
     .mul(petCareMult(state))
-    .mul(deskMult(state, content));
+    .mul(deskMult(state, content))
+    .mul(paperBoostMult(state, nowWall));
 }
 
 export interface Rates {

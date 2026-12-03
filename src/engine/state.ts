@@ -13,6 +13,7 @@ import { initialPostcards, sanitizePostcards, type PostcardsState } from './post
 import { initialMissions, sanitizeMissions, type MissionsState } from './missions';
 import { initialPets, sanitizePets, type PetsState } from './petcare';
 import { initialSeats, sanitizeSeats } from './desks';
+import { initialAdChest, initialPaper, initialRivalry, sanitizeAdChest, sanitizePaper, sanitizePromoted, sanitizeRivalry, type AdChestState, type PaperState, type RivalryState } from './extras';
 import { initialReputation, sanitizeReputation, type Reputation } from './reviews';
 
 export { SAVE_VERSION, RESET_EPOCH };
@@ -268,6 +269,14 @@ export interface GameState {
   pets: PetsState;
   /** Desk Planner: the card at each of the 8 desks, '' when empty; see engine/desks.ts. */
   seats: string[];
+  /** Card Promotions: ids of ★5 cards promoted (bonus x1.5); see engine/extras.ts. */
+  promoted: string[];
+  /** The Daily Departed: today's picks, the ad pick and the output boost deadline. */
+  paper: PaperState;
+  /** Heaven vs Hell Week: side, stamps and last week's unpaid entry. */
+  rivalry: RivalryState;
+  /** Today's ad chest and per-day ad allowances. */
+  adChest: AdChestState;
   /** Afterlife Reviews: smoothed 1-5 reputation and the recent feed; see engine/reviews.ts. */
   reputation: Reputation;
 }
@@ -354,6 +363,10 @@ export function createInitialState(now: Now, content: Content): GameState {
     missions: initialMissions(),
     pets: initialPets(),
     seats: initialSeats(),
+    promoted: [],
+    paper: initialPaper(),
+    rivalry: initialRivalry(),
+    adChest: initialAdChest(),
     reputation: initialReputation(),
     referral: { shareRewarded: false, claimedTiers: [], joinChecked: false, joined: false, qualified: false },
   };
@@ -816,6 +829,10 @@ export function deserialize(json: string, content: Content): GameState {
     missions: sanitizeMissions(raw.missions),
     pets: sanitizePets(raw.pets),
     seats: sanitizeSeats(raw.seats),
+    promoted: sanitizePromoted(raw.promoted, knownCardIds),
+    paper: sanitizePaper(raw.paper),
+    rivalry: sanitizeRivalry(raw.rivalry),
+    adChest: sanitizeAdChest(raw.adChest),
     reputation: sanitizeReputation(raw.reputation),
     review: (() => {
       const r = raw.review && typeof raw.review === 'object' && !Array.isArray(raw.review) ? (raw.review as Record<string, unknown>) : {};

@@ -465,6 +465,10 @@ describe('exhaustive save round-trip', () => {
       missions: { active: [{ slot: 1, place: 'hell', cards: ['c-imp-qa'], endsWall: 1_700_000_900_000 }], runs: [4, 2, 1] },
       pets: { treats: 5, care: { folio: { xp: 30, feed: 1_700_000_100_000, brush: 0, walk: 1_700_000_200_000 } } },
       seats: ['c-dave-overtime', '', '', '', '', '', '', ''],
+      promoted: ['c-dave-overtime'],
+      paper: { day: '2026-12-03', picks: ['vouchers'], adUsed: true, boostUntil: 1_700_000_500_000 },
+      rivalry: { week: 2970, side: 'hell', stamps: 120, doubleUntil: 1_700_000_600_000, pending: { week: 2969, side: 'heaven', stamps: 80 } },
+      adChest: { day: '2026-12-03', ads: 4, opened: [0], petN: 1, rivalryN: 0, rushFor: 1_700_000_700_000 },
       rush: { rounds: 2, cooldownUntil: 1_700_001_200_000 },
       referral: { shareRewarded: true, claimedTiers: [3, 10], joinChecked: true, joined: true, qualified: true },
     };

@@ -5,6 +5,7 @@ import { nextFloat } from './rng';
 import { perkSum } from './perks';
 import type { EventOccurrence } from './events';
 import { onMission } from './missions';
+import { PROMO_MULT } from './extras';
 
 export const PULL_COST = 10;
 export const TEN_PULL_COST = 90;
@@ -341,7 +342,8 @@ export function unequipCard(state: GameState, cardId: string): GameState {
 
 /** Non-throwing lookup (mirrors perks.ts's `owned()`): a stale/unknown equipped id is silently skipped rather than crashing computeRates. */
 function equippedDefs(state: GameState, content: Content): Array<{ def: CardDef; stars: number }> {
-  return content.cards.filter((def) => state.equipped.includes(def.id)).map((def) => ({ def, stars: state.cards[def.id] ?? 1 }));
+  return content.cards.filter((def) => state.equipped.includes(def.id))
+    .map((def) => ({ def, stars: (state.cards[def.id] ?? 1) * ((state.promoted ?? []).includes(def.id) ? PROMO_MULT : 1) }));
 }
 
 export function cardGlobalMult(state: GameState, content: Content): Decimal {

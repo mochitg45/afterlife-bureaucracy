@@ -13,7 +13,7 @@ import { pickStorage, SAVE_KEY, type Storage } from '../platform/storage';
 import { pickNotifications, planReminders, NOTIF_DAILY, NOTIF_EVENT, NOTIF_AWAY3, NOTIF_AWAY7, NOTIF_MISSION, NOTIF_PET, NOTIF_INTRAY, NOTIF_POSTCARD, type Notifications } from '../platform/notifications';
 import { rollover, claimDaily as claimDailyEngine, skipDaily as skipDailyEngine, skipDailyFree, upgradeLevelsLeft, isDone, progressOf, pickTasks, nextLocalMidnight, dayKey } from '../engine/dailies';
 import { checkAchievements } from '../engine/achievements';
-import { rushAvailable, startRound, rushPayout } from '../engine/rush';
+import { rushAvailable, startRound, rushPayout, RUSH_ROUNDS } from '../engine/rush';
 import { checkStory } from '../engine/story';
 import { activeEvent as activeEventEngine, syncEvent, stampEvent, buyEventStaff as buyEventStaffEngine, claimEventTierPrize, claimEventMission as claimEventMissionEngine, eventPool, eventUnlocked, upcomingEvents, type EventMissionId, type EventOccurrence, type EventPrize } from '../engine/events';
 import { claimLogin as claimLoginEngine } from '../engine/login';
@@ -57,6 +57,8 @@ import { content as defaultContent, reviewTemplates } from '../data';
 import { nextReviewDelay, reputationTarget, stepScore, reputationMult, pickReview, addReview, respondTo, tierOf, REPLY_COUNT } from '../engine/reviews';
 import { openEverything } from '../engine/testUnlocks';
 import { setHapticsEnabled } from '../platform/haptics';
+import { adChestToday, chooseSide as chooseSideEngine, claimRivalry as claimRivalryEngine, countAd, grantPaperAd, grantRivalryDouble, openChest as openChestEngine, paperAdUsed, pickPaper as pickPaperEngine, promoteCard, rollRivalry, stampRivalry, PET_AD_PER_DAY, RIVALRY_AD_PER_DAY, type PaperKind, type PaperReward, type Side } from '../engine/extras';
+import { pickRivalry } from '../platform/rivalry';
 
 /** localStorage key (and `?event=` URL param) that runs an event now; see `readForceEvent`. */
 export const FORCE_EVENT_KEY = 'afterlife.forceEvent';
@@ -361,6 +363,14 @@ export interface GameStore {
   /** Desk Planner: seats an equipped card, or stands it up with null. */
   seatCard(cardId: string, desk: number | null): void;
   clearDesks(): void;
+  /** Card Promotions: promote a ★5 card for vouchers. */
+  promote(cardId: string): boolean;
+  /** The Daily Departed: take one of today's bonuses. */
+  pickPaper(kind: PaperKind): PaperReward | null;
+  chooseSide(side: Side): void;
+  /** Pays last week's Heaven vs Hell entry; returns the vouchers paid. */
+  claimRivalry(winner: Side | 'tie'): number;
+  openChest(index: number): boolean;
   claimBeginner(day: number): void;
   /** A claimed voucher or seal tier, shown until dismissed (card tiers reuse `pendingPull`). */
   pendingPrize: Exclude<EventPrize, { kind: 'card' }> | null;
@@ -1527,7 +1537,7 @@ export function createGameStore(deps: StoreDeps) {
         // The stamp step hands over to "hire Dave" only once Dave is affordable; asking for a
         // hire the button refuses left first-launch players with nothing to do but Skip.
         const golden = random() < GOLDEN_ODDS;
-        const next = click(s, content, clock.wall(), golden ? GOLDEN_MULT : 1);
+        const next = stampRivalry(click(s, content, clock.wall(), golden ? GOLDEN_MULT : 1), clock.wall());
         const canHire = canAfford(staffBulkCost(content.departments[0].staff[0], 0, 1), next.kc);
         apply(withTraining(next, s.onboarding.trainingStep === 0 && canHire ? 1 : 0), { mood: 'ok' });
         sfx(golden ? 'golden' : 'stamp');
@@ -1675,6 +1685,52 @@ export function createGameStore(deps: StoreDeps) {
       clearDesks() {
         apply({ ...get().state, seats: initialSeats() });
         void get().save();
+      },
+      promote(cardId) {
+        const s = get().state;
+        const next = promoteCard(s, content, cardId);
+        if (next === s) return false;
+        apply(next);
+        track('card_promoted', { card: cardId });
+        sfx('achievement');
+        void get().save();
+        return true;
+      },
+      pickPaper(kind) {
+        if (get().clockSuspect) return null;
+        const r = pickPaperEngine(get().state, kind, clock.wall(), get().rates.soulsPerSec);
+        if (!r) return null;
+        let next = addSouls(r.state, r.reward.souls, new Decimal(0));
+        if (r.reward.vouchers) next = grantVouchersExact(next, r.reward.vouchers);
+        apply(next);
+        track('paper_pick', { kind });
+        sfx('achievement');
+        void get().save();
+        return r.reward;
+      },
+      chooseSide(side) {
+        const next = chooseSideEngine(get().state, side, clock.wall());
+        if (next === get().state) return;
+        apply(next);
+        track('rivalry_side', { side });
+        void get().save();
+      },
+      claimRivalry(winner) {
+        const r = claimRivalryEngine(rollRivalry(get().state, clock.wall()), winner);
+        apply(r.state);
+        track('rivalry_claim', { vouchers: r.vouchers });
+        if (r.vouchers) sfx('achievement');
+        void get().save();
+        return r.vouchers;
+      },
+      openChest(index) {
+        const r = openChestEngine(get().state, index, clock.wall());
+        if (!r.tier) return false;
+        apply(r.state);
+        track('ad_chest_open', { tier: index });
+        sfx('achievement');
+        void get().save();
+        return true;
       },
       claimBeginner(day) {
         const r = claimBeginnerEngine(get().state, content, day);
