@@ -5,7 +5,7 @@ import { useGame } from '../../store/game';
 import { formatNumber } from '../../engine/format';
 import { Modal } from '../components/Modal';
 import { RESTORE_TEXT } from '../screens/StoreScreen';
-import { APP_VERSION, PRIVACY_URL } from '../../version';
+import { APP_VERSION, DISCORD_URL, PRIVACY_URL } from '../../version';
 import { relativeTime } from '../format';
 import type { CloudSyncResult } from '../../engine/cloudSync';
 
@@ -195,6 +195,9 @@ export function SettingsSheet({
         {t('settings.stats', { v: saveVersion, fy: fiscalYear, souls: formatNumber(soulsLifetime) })}
       </div>
       <div className="settings-row mono sub">{APP_VERSION}</div>
+      <div className="settings-row">
+        <a href={DISCORD_URL} target="_blank" rel="noreferrer">{t('settings.discord')}</a>
+      </div>
       <div className="settings-row">
         <a href={PRIVACY_URL} target="_blank" rel="noreferrer">{t('settings.privacy')}</a>
       </div>

@@ -15,9 +15,11 @@ dependencies {
     implementation project(':capacitor-firebase-app-check')
     implementation project(':capacitor-app')
     implementation project(':capacitor-filesystem')
+    implementation project(':capacitor-haptics')
     implementation project(':capacitor-local-notifications')
     implementation project(':capacitor-preferences')
     implementation project(':capacitor-share')
+    implementation project(':capawesome-capacitor-app-update')
     implementation project(':openforge-capacitor-game-connect')
     implementation project(':revenuecat-purchases-capacitor')
 

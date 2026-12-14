@@ -12,3 +12,4 @@ export const APP_VERSION: string = pkg.version;
  * Console listing is submitted.
  */
 export const PRIVACY_URL = 'https://mochitg45.github.io/afterlife-bureaucracy/privacy.html';
+export const DISCORD_URL = 'https://discord.gg/YZjBjWZCh';

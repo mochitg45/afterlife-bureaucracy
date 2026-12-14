@@ -3,7 +3,7 @@ import { t } from '../../i18n';
 import { track } from '../../platform/analytics';
 import './MoreGamesSheet.css';
 
-/** Our other live Play apps, games first; Smile and CUCO are not games so they go last. */
+/** Our other live Play apps, games first; Chore Cottage, Smile and CUCO are not games so they go last. */
 export const MORE_GAMES = [
   { id: 'cloverhop', name: 'Clover Hop', pkg: 'com.inatasunsoft.cloverhop' },
   { id: 'groupsnap', name: 'Group Snap', pkg: 'com.inatasunsoft.groupsnap' },
@@ -16,6 +16,8 @@ export const MORE_GAMES = [
   { id: 'sandmanco', name: 'Sandman & Co.', pkg: 'com.inatasunsoft.sandmanco' },
   { id: 'burrowbakery', name: 'Burrow Bakery', pkg: 'com.inatasunsoft.burrowbakery' },
   { id: 'dustbunny', name: 'Dust Bunny Empire', pkg: 'com.inatasunsoft.dustbunnyempire' },
+  { id: 'hermithavoc', name: 'Hermit Havoc', pkg: 'com.inatasunsoft.hermithavoc' },
+  { id: 'chorecottage', name: 'Chore Cottage', pkg: 'com.inatasunsoft.chorecottage' },
   { id: 'cuco', name: 'CUCO', pkg: 'com.cuco.converter' },
   { id: 'smile', name: 'Smile', pkg: 'com.smileapp.mentalhealth' },
 ] as const;
