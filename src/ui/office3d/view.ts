@@ -11,6 +11,8 @@ const DIR = new THREE.Vector3(FWD.x * cosP, Math.sin(PITCH), FWD.z * cosP), UP =
 /** World height per art pixel. */
 const STAFF_K = 3.4 / 128, SOUL_K = 2.15 / 163, DOG_K = STAFF_K * 0.78;
 const MAX = 420, GMAX = 96, MAX_FX = 150;
+/** Floor covered by one loop of a drawn walk (two steps), measured from the art, so planted feet stay put. */
+const STRIDE: Record<string, number> = { dave: 1.35, gary: 1.6, auditor: 1.65 };
 const RARITY: Record<string, [number, number, number]> = { fulltime: [0.35, 0.6, 1], senior: [0.62, 0.38, 1], executive: [1, 0.72, 0.2] };
 /** A second and a half after the last tap the picture drops to 30 frames a second. */
 const BUSY_MS = 1500;
@@ -334,23 +336,19 @@ export class OfficeView {
       const n = has(w.react.clip); clip = w.react.clip;
       i = Math.min(n - 1, Math.floor(w.react.t / { bark: 1.1, happy: 0.5, true: 0.95 }[w.react.clip] * n));
     } else if (dog) { clip = 'walk'; i = w.moving ? Math.floor(w.dist / 2.2 * has('walk')) % has('walk') : 0; }
-    // a drawn walk, when the manifest has one: one loop is two steps, tied to the ground covered so the feet do not slide
-    else if (w.moving && has('walk')) { clip = 'walk'; walks = true; i = Math.floor(w.dist / 1.3 * has('walk')) % has('walk'); }
-    else if (w.moving && w.id === 'seraphine') { i = Math.floor(t * 9) % 4; rot = -0.09 * w.face; dy = Math.sin(t * 5) * 0.06; }
-    else if (w.moving) { // no walk frames yet: a paper-doll waddle, one hop per step, landing squash
-      const s = w.dist * 1.55, u = s % 1, side = Math.floor(s) % 2 ? 1 : -1, h = Math.sin(u * Math.PI), q = Math.max(0, 1 - Math.min(u, 1 - u) * 7);
-      dy = h * 0.15; rot = side * h * 0.1 - 0.03 * w.face; sy = 1 - q * 0.07; sx = 1 + q * 0.06;
-    } else if (w.rise) { i = Math.floor(t * 9) % 4; dy = Math.sin(t * 4) * 0.05; }
+    // a drawn walk: one loop is two steps, tied to the ground covered so the feet do not slide
+    else if (w.moving && has('walk')) { clip = 'walk'; walks = true; i = Math.floor((w.id === 'seraphine' ? t * 1.1 : w.dist / (STRIDE[w.id] ?? 1.5)) * has('walk')) % has('walk'); }
+    else if (w.rise) { i = Math.floor(t * 9) % 4; dy = Math.sin(t * 4) * 0.05; }
     else i = Math.floor(t * 5.5) % Math.max(1, has('work'));
+    if (w.id === 'seraphine' && !w.rise) dy += 0.17 + Math.sin(t * 3.2) * 0.05; // she never quite touches the floor
     let name = `${w.art}_${clip}_${i}`;
-    if (!this.atlas.f.has(name)) { name = `${w.art}_still`; sy *= 1 + Math.sin(t * 2.1) * 0.012; }
+    if (!this.atlas.f.has(name) && this.atlas.f.has(`${w.art}_work_0`)) name = `${w.art}_work_0`; // a frame that failed to load
+    else if (!this.atlas.f.has(name)) { name = `${w.art}_still`; sy *= 1 + Math.sin(t * 2.1) * 0.012; }
     if (w.drop > 0 && !reduced) { const u = 1 - w.drop / 0.5; dy += (1 - u) ** 2 * 2.2; sy *= 0.9 + 0.1 * u; }
     if (w.kick > 0) rot = Math.sin(w.kick / 0.35 * Math.PI) * 0.3;
-    const flip = dog || walks || w.kind === 'card' ? w.face < 0
-      : w.id === 'seraphine' || w.id === 'auditor' ? w.moving && w.face > 0
-      : w.id === 'dave' ? (w.moving ? w.face < 0 : true) : w.moving && w.face < 0;
+    const flip = dog || walks || w.kind === 'card' ? w.face < 0 : w.id === 'dave'; // at his desk Dave faces the press
     const tint = this.lit(w.x, w.z);
-    this.shadow(w.x, 0, w.z, (w.kind === 'pet' ? 1 : w.kind === 'premium' ? 1.9 : 1.5) * (1 - Math.min(0.45, (w.y + dy) * 0.3)));
+    this.shadow(w.x, 0, w.z, (w.kind === 'pet' ? 1 : w.kind === 'premium' ? 1.9 : w.id === 'seraphine' ? 1.25 : 1.5) * (1 - Math.min(0.45, (w.y + dy) * 0.3)));
     const glow = w.rarity ? RARITY[w.rarity] : undefined;
     if (glow) { const a = (w.rarity === 'executive' ? 0.75 + Math.sin(t * 3.5) * 0.25 : 0.8); this.gput(w.x, 0.05, w.z, 3.6, 2.8, ...glow, a, 0, 1); this.gput(w.x, 1.4, w.z - 0.2, 3.4, 3.6, ...glow, a * 0.35); }
     this.put(name, w.x, w.y, w.z, k, { flip, sx, sy, rot, dy, tint });

@@ -5,13 +5,13 @@ export type Clip = 'work' | 'happy' | 'true' | 'walk' | 'flap' | 'burn' | 'bark'
  * Files live at public/art/anim/<id>/<clip>_<i>.webp. Adding art = one line here.
  */
 export const ANIMS: Record<string, Partial<Record<Clip, number>>> = {
-  dave: { work: 8, happy: 4, true: 8 },
-  auditor: { work: 8, happy: 4, true: 8 },
+  dave: { work: 8, happy: 4, true: 8, walk: 24 },
+  auditor: { work: 8, happy: 4, true: 8, walk: 24 },
   soul: { walk: 8 },
   fire: { burn: 6 },
   wings: { flap: 6 },
-  seraphine: { work: 8, happy: 4, true: 8 },
-  gary: { work: 8, happy: 4, true: 8 },
+  seraphine: { work: 8, happy: 4, true: 8, walk: 24 },
+  gary: { work: 8, happy: 4, true: 8, walk: 24 },
   'seraph-board': { work: 8, happy: 4, true: 8 },
   'choir-cherub': { work: 8, happy: 4, true: 8 },
   vassago: { work: 8, happy: 4, true: 8 },

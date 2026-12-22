@@ -265,15 +265,16 @@ export class Sim {
     this.rush = 1.1;
   }
 
-  /** A tap on somebody: they answer if they are not busy. */
+  /** A tap on somebody: they answer, with a nod in passing if they are on their way somewhere. */
   poke(id: string): void {
     const w = this.walkers().find((x) => x.id === id);
-    if (w) this.reactTo(w, w.kind === 'pet' || w.kind === 'premium' ? 'bark' : this.rnd() < 0.7 ? 'happy' : 'true');
+    if (w?.moving && w.kind === 'staff') this.say(w, 'b_ok');
+    else if (w) this.reactTo(w, w.kind === 'pet' || w.kind === 'premium' ? 'bark' : this.rnd() < 0.7 ? 'happy' : 'true');
   }
 
   private arrive(id: string, kind: Kind, art: string, [x, z]: Pt, script: (w: Walker) => Script | null): Walker {
     const w: Walker = {
-      id, kind, art, x, z, y: 0, face: 1, ct: this.rnd() * 3, react: null, path: null, dest: [x, z], dist: 0, moving: false, speed: 1.9,
+      id, kind, art, x, z, y: 0, face: 1, ct: this.rnd() * 3, react: null, path: null, dest: [x, z], dist: 0, moving: false, speed: 1.7,
       carry: null, bubble: null, bt: 0, pop: 0, wait: 0, drop: 0.5, fly: 0, rise: 0, kick: 0, away: false, script: null,
     };
     w.script = this.still ? null : script(w);
@@ -412,7 +413,7 @@ export class Sim {
     w.ct += dt; w.drop = Math.max(0, w.drop - dt); w.kick = Math.max(0, w.kick - dt); w.pop = Math.min(1, w.pop + dt * 7);
     if (w.bt > 0 && (w.bt -= dt) <= 0) w.bubble = null;
     if (w.react) { w.react.t += dt; if (w.react.t >= { bark: 1.1, happy: 0.5, true: 0.95 }[w.react.clip]) w.react = null; }
-    const fy = w.id === 'seraphine' && w.kind === 'staff' ? (w.rise || (w.path ? 0.28 : 0)) : 0;
+    const fy = w.id === 'seraphine' && w.kind === 'staff' ? (w.rise || (w.path ? 0.12 : 0)) : 0;
     w.fly += (fy - w.fly) * Math.min(1, dt * 6); w.y = w.fly; w.moving = false;
     if (w.path) {
       // a dog stops to bark
