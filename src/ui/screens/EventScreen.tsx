@@ -14,6 +14,8 @@ import { RANK_PRIZES, prizeFor, type RankPrize } from '../../engine/eventRank';
 import { fmtCountdown } from '../format';
 import { StampSeal } from '../components/StampButton';
 import { PremiumPatrol } from '../components/LivingOffice';
+import { Office3D, useOffice3d } from '../office3d/Office3D';
+import { eventOffice, roomFor } from '../office3d/office';
 import { OvertimeBoost } from './OfficeScreen';
 import { emitStamp } from '../stampEvents';
 import { useCombo, ComboLabel } from '../hooks/useCombo';
@@ -179,6 +181,9 @@ function EventStamp({ occ, tap }: { occ: EventOccurrence; tap: Decimal }) {
   const [floats, setFloats] = useState<{ id: number; x: number }[]>([]);
   const [pressed, setPressed] = useState(false);
   const { combo, hit } = useCombo();
+  // The event's own 3D room; without one, or without 3D, the painting stays.
+  const office = useOffice3d(roomFor(`event-${occ.id}`));
+  const corner = office.status !== 'off', live = office.status === 'live';
   const art = `${import.meta.env.BASE_URL}art/${occ.kind === 'weekly' ? 'events/weekly-' + occ.id : 'events/' + occ.id}.webp`;
   const onStamp = () => {
     const n = hit(!(typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches));
@@ -188,17 +193,19 @@ function EventStamp({ occ, tap }: { occ: EventOccurrence; tap: Decimal }) {
     emitStamp({ golden: false, combo: n });
     setPressed(true);
     setTimeout(() => setPressed(false), 90);
-    const f = { id: Date.now() + Math.random(), x: 30 + Math.random() * 40 };
+    const f = { id: Date.now() + Math.random(), x: corner ? 3 + Math.random() * 12 : 30 + Math.random() * 40 };
     setFloats((cur) => [...cur.slice(-6), f]);
     setTimeout(() => setFloats((cur) => cur.filter((x) => x.id !== f.id)), 700);
   };
   return (
     <div className="stamp-wrap">
-      <div className="stamp-scene event-scene" style={{ backgroundImage: `url(${art})` }}>
+      <div className={'stamp-scene event-scene' + (corner ? ' corner' : '')} data-testid="event-scene" data-office={office.status} style={{ backgroundImage: `url(${art})` }}>
+        {corner && <Office3D key={office.room} office={{ ...office, room: office.room! }} who={(s) => eventOffice(occ.staff, s.event?.key === occ.key ? s.event.staff : {})} onStamp={onStamp} />}
         <EventFx id={occ.id} />
+        {corner && <div className="blotter" aria-hidden="true" />}
         {floats.map((f) => <span key={f.id} className="float mono" style={{ left: f.x + '%' }}>+{formatNumber(tap)}</span>)}
         <div className="stamp-fx" aria-hidden="true"><ComboLabel combo={combo} /></div>
-        <div className="living-office" aria-hidden="true"><PremiumPatrol /></div>
+        {!live && <div className="living-office" aria-hidden="true"><PremiumPatrol /></div>}
         <button className={'stamp' + (pressed ? ' pressed' : '')} onPointerDown={onStamp} onClick={(e) => { if (e.detail === 0) onStamp(); }} aria-label={t('event.stampAria')}>
           <StampSeal />
         </button>

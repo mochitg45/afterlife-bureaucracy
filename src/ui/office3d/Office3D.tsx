@@ -60,8 +60,8 @@ const reducedMotion = () => typeof matchMedia === 'function' && matchMedia('(pre
  */
 export function Office3D({ office, who, front = null, onIdleStamp, onStamp }: {
   office: Office3dHandle & { room: string };
-  /** Level and crew, from the save. */
-  who: (s: GameState) => Pick<OfficeState, 'level' | 'crew' | 'season'>;
+  /** Level and crew, from the save; anything else here wins over who is equipped or on duty. */
+  who: (s: GameState) => Pick<OfficeState, 'level' | 'crew'> & Partial<OfficeState>;
   /** The face of whoever is served next, when the game says so. */
   front?: string | null;
   /** The crew judged a soul by themselves: nothing is paid. */
@@ -71,7 +71,7 @@ export function Office3D({ office, who, front = null, onIdleStamp, onStamp }: {
   const { status, room, attempt, live, fail, view } = office;
   const canvas = useRef<HTMLCanvasElement>(null);
   // As a string, so the tick loop re-renders this only when somebody is hired, equipped or sent on duty.
-  const key = useGame((s) => JSON.stringify({ ...who(s.state), cards: visitingCards(s.state.equipped), premium: premiumOnDuty(s.state)?.id, pet: petOnDuty(s.state)?.id } satisfies OfficeState));
+  const key = useGame((s) => JSON.stringify({ cards: visitingCards(s.state.equipped), premium: premiumOnDuty(s.state)?.id, pet: petOnDuty(s.state)?.id, ...who(s.state) } satisfies OfficeState));
   const state = useMemo(() => JSON.parse(key) as OfficeState, [key]);
   // The furniture the player has seen. Hiring happens on another tab, so a promotion waits here until the room is in view.
   const [level, setLevel] = useState(() => (office3d.seen[room] ??= state.level));

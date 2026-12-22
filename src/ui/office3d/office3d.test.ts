@@ -33,7 +33,7 @@ describe('office level', () => {
   });
   it('grows an event desk sooner, from that event\'s hires', () => {
     const xmas = content.events.specials.find((e) => e.id === 'christmas')!.staff;
-    expect(eventOffice(xmas, { 'xm-elf': EVENT_LEVEL_AT[2], dave: 900 })).toEqual({ level: 2, crew: [{ id: 'xm-elf', art: 'xm-elf' }] });
+    expect(eventOffice(xmas, { 'xm-elf': EVENT_LEVEL_AT[2], dave: 900 })).toEqual({ level: 2, crew: [{ id: 'xm-elf', art: 'xm-elf' }], cards: [] });
   });
 });
 
@@ -97,7 +97,7 @@ for (const [id, load] of Object.entries(ROOMS)) describe(`room: ${id}`, () => {
   });
 
   it('nobody stands in front of anybody else, and everybody is in the picture', () => {
-    const all: [string, Pt][] = [...crew.map((c) => [c, room.plan.posts[c].at] as [string, Pt]), ['card 1', room.plan.visit[0]], ['card 2', room.plan.visit[1]]];
+    const all: [string, Pt][] = [...crew.map((c) => [c, room.plan.posts[c].at] as [string, Pt]), ...(room.plan.visit ?? []).map((p, i) => [`card ${i + 1}`, p] as [string, Pt])];
     const bad: string[] = [];
     all.forEach(([a, p], i) => {
       const [x, y] = onScreen(p);
