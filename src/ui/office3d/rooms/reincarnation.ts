@@ -29,7 +29,7 @@ const reincarnation: Recipe = {
     posts: {
       'r-accountant': work([1.6, 1.7], [.9, 1.1], { say: 'b_clip', jolt: 'scales', for: 2, every: 4, puff: [1.6, 1.5, 2.6] }),
       'r-actuary': work([3.9, 1.6], [2.8, 1.2], { say: 'b_star', jolt: 'odds', for: 1.4, every: 4, puff: [3.9, 1.3, 2.5] }),
-      'r-wheel': work([9.7, 1.8], [10.0, .8], { say: 'b_drop', jolt: 'squeak', for: 1.6, every: 5, kind: 'kick', puff: [9.8, 1.2, 1.6] }),
+      'r-wheel': work([9.95, 1.7], [10.0, .8], { say: 'b_drop', jolt: 'squeak', for: 1.6, every: 5, kind: 'kick', puff: [9.8, 1.2, 1.6] }),
       'r-placement': work([3.6, 4.35], [5.4, 3.4], { say: 'b_paw', every: 4, puff: [3.4, 1.5, 5.4] }),
       'r-bodhisattva': work([1.1, 4.1], [.6, 3.4], { say: 'b_leaf', every: 7, carry: 'paper' }),
     },
@@ -81,7 +81,7 @@ const reincarnation: Recipe = {
       k.rug(.95, 7.2, 1.6, 1.1, k.by('#a98455', '#5f9f80', '#d98a5a'));
       k.ropes((x, z) => (L === 1 ? k.stake(x, z, wood) : k.post(x, z, L === 2 ? wood : C.brass, L === 2 ? T.wood : T.metal)), k.by('#c9a873', '#6fae72', '#5f9f6a'), k.by(.04, .07, .075), 1, k.by(2.6, 2.1, 2.1));
       if (L > 1) for (const n of ['ropeFront', 'ropeRight'] as const) { const o = foot[n]; for (let i = 0; i < 9; i++) { const u = (i + .5) / 9; b.ball(o[0] + (o[2] - o[0]) * u, .92 - Math.abs(Math.sin(u * 12)) * .15, o[1] + (o[3] - o[1]) * u, .1, i % 3 ? '#8fc86a' : '#f5a5b8', 0, {}, 6); } }
-      for (const [x, yy, z] of k.by([[3.4, 4.6, 1.6]], [[3.0, 4.7, 1.8], [9.4, 4.7, 1.8]], [[4.6, 4.7, 2.2], [9.2, 4.6, 2.2]]) as [number, number, number][]) k.lamp(x, yy, z);
+      for (const [x, yy, z] of k.by([[4, 4.7, 1.8]], [[.6, 4.4, 2]], [[.6, 4.4, 2]]) as [number, number, number][]) k.lamp(x, yy, z);
     },
     ram: head('#5f9f80', C.brass, '#b9804e', '#c39a66'),
     parts(L) {

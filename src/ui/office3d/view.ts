@@ -1,16 +1,14 @@
 import * as THREE from 'three';
-import { STEP, Sim, W, type Soul, type Walker } from './sim';
+import { cosP, DIR, frameRoom, FWD, RIGHT, STAFF_K, UP } from './camera';
+import { STEP, Sim, type Soul, type Walker } from './sim';
 import { Builder, C, inkMaterial, Kit, Painter, roomMaterial, shared } from './kit';
 import type { Glow, Part, Pt, Puff, Put, Recipe, RGB } from './recipe';
 import { buildAtlas, FACE_IDS, loadImage, type Atlas } from './atlas';
 import { FpsGuard, QUALITY } from './quality';
 import type { OfficeState } from './office';
 
-const YAW = 0.27, PITCH = 0.7, cosP = Math.cos(PITCH);
-const RIGHT = new THREE.Vector3(Math.cos(YAW), 0, -Math.sin(YAW)), FWD = new THREE.Vector3(Math.sin(YAW), 0, Math.cos(YAW)); // FWD points to the viewer
-const DIR = new THREE.Vector3(FWD.x * cosP, Math.sin(PITCH), FWD.z * cosP), UP = new THREE.Vector3().crossVectors(DIR, RIGHT);
 /** World height per art pixel. */
-const STAFF_K = 3.4 / 128, SOUL_K = 2.15 / 163, DOG_K = STAFF_K * 0.78;
+const SOUL_K = 2.15 / 163, DOG_K = STAFF_K * 0.78;
 const MAX = 420, GMAX = 96, MAX_FX = 150;
 /** Floor covered by one loop of a drawn walk (two steps), measured from the art, so planted feet stay put. */
 const STRIDE: Record<string, number> = { dave: 1.35, gary: 1.6, auditor: 1.65 };
@@ -242,20 +240,10 @@ export class OfficeView {
     if (!w || !h) return;
     this.renderer.setPixelRatio(Math.min(devicePixelRatio || 1, QUALITY[this.guard.step].pixelRatio));
     this.renderer.setSize(w, h, false);
-    const cam = this.cam, D = this.sim.depth, v = new THREE.Vector3(), tgt = new THREE.Vector3(6, 1.2, 5);
+    const cam = this.cam;
     cam.aspect = w / h; cam.updateProjectionMatrix();
-    // what must stay in view: the Arrivals door, the far corner of the pit, the tops of the walls
-    const pts: [number, number, number][] = [[0.1, 1.6, D - 1], [0, 4.6, 3], [11.6, 0, 8.7], [W, 0, 4], [10.95, 5.35, 0], [1.2, 5.35, 0]];
-    let dist = 50;
-    for (let i = 0; i < 10; i++) {
-      cam.position.copy(tgt).addScaledVector(DIR, dist); cam.lookAt(tgt); cam.updateMatrixWorld();
-      let x0 = 9, x1 = -9, y1 = -9;
-      for (const p of pts) { v.set(...p).project(cam); x0 = Math.min(x0, v.x); x1 = Math.max(x1, v.x); y1 = Math.max(y1, v.y); }
-      const half = Math.tan(cam.fov * Math.PI / 360) * dist;
-      tgt.addScaledVector(RIGHT, (x0 + x1) / 2 * half * cam.aspect).addScaledVector(UP, (y1 - 0.99) * half);
-      dist *= (x1 - x0) / 2;
-    }
-    this.base.copy(tgt).addScaledVector(DIR, dist); cam.position.copy(this.base);
+    const dist = frameRoom(cam, this.sim.depth);
+    this.base.copy(cam.position);
     this.px = h / (2 * Math.tan(cam.fov * Math.PI / 360) * dist);
     shared.uThick.value = Math.max(0.03, 1.15 / this.px);
   }

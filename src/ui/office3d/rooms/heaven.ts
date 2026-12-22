@@ -70,7 +70,7 @@ const heaven: Recipe = {
       if (L > 2) { const o = foot.fountain, x = (o[0] + o[2]) / 2, z = (o[1] + o[3]) / 2; b.lathe(x, 0, z, [[0, 0], [.62, 0], [.64, .5], [.52, .5], [.5, .36], [0, .36]], marble, 0, 18); b.lathe(x, .36, z, [[.1, 0], [.08, .7], [.36, .84], [.3, .84], [0, .8]], marble, 0, 14); bare.cyl(x, .38, z, .5, .5, .03, '#a8dcf0', T.glow, 18); bare.cyl(x, 1.2, z, .28, .28, .03, '#a8dcf0', T.glow, 14); k.rug(6, 4.3, 1.5, 4.9, '#8cc3c4'); }
       else if (L > 1) k.rug(6, 6.2, 1.5, 1.2, '#8cc3c4');
       k.ropes((x, z) => (L === 1 ? k.stake(x, z, '#e2cfa6') : k.post(x, z, C.brass)), k.by('#e8dcc0', '#7fc0c2', '#6bb3b8'), k.by(.04, .06, .065), 1, k.by(2.8, 2.2, 2.2));
-      for (const [x, yy, z] of k.by([[2.6, 4.5, 1.6]], [[2.4, 4.5, 1.6], [9.2, 4.5, 1.6]], [[2.2, 4.4, 1.6], [8.9, 4.5, 1.6], [11, 4.4, 2.2]]) as [number, number, number][]) k.lamp(x, yy, z, C.brass, '#fff0c0', 'ring');
+      for (const [x, yy, z] of k.by([[2.6, 4.5, 1.6]], [[2.3, 4.5, 2], [8.4, 4.8, 2]], [[2.3, 4.5, 2], [8.4, 4.8, 2]]) as [number, number, number][]) k.lamp(x, yy, z, C.brass, '#fff0c0', 'ring');
     },
     ram: head('#7fc0c2', C.brass, '#fbf7ee', C.brass, 0),
     parts: (L, sim) => [

@@ -13,7 +13,7 @@ const limbo: Recipe = {
     layout({ level, crew }) {
       const f: Record<string, Rect> = {
         shelfA: [.3, 0, 4.7, .75], cabinet: [5.0, 0, 7.5, .8], shelfC: [10.6, 0, 11.4, 3.4], counter: [2.6, 5.2, 5.2, 6.0],
-        ropeFront: [2.7, 10.45, 11.2, 10.55], ropeLeft: [2.65, 6.9, 2.75, 10.55], ropeMid: [5.0, 8.5, 11.2, 8.6], post: [7.6, 4.7, 8.2, 5.2],
+        ropeFront: [2.7, 10.45, 11.2, 10.55], ropeLeft: [2.65, 6.9, 2.75, 10.55], ropeMid: [5.0, 8.5, 11.2, 8.6], post: [5.4, 4.6, 6.0, 5.1],
       };
       if (level > 1) f.boxes = [.1, 6.6, 1.2, 7.7];
       if (level > 2) f.cart = [.2, 8.6, 1.5, 9.5];
@@ -28,14 +28,14 @@ const limbo: Recipe = {
     posts: {
       'l-registrar': work([1.4, 1.7], [.9, 1.2], { say: 'b_clip', jolt: 'box7', for: 2, every: 5, puff: [1.4, 1.4, 2.6] }),
       'l-archivist': work([3.8, 1.7], [4.6, 1.3], { every: 3, puff: [3.8, 1.5, 2.7], say: 'b_drop', jolt: 'dust', for: 1.2 }),
-      'l-keeper': work([6.2, 1.85], [7.2, 1.3], { say: 'b_key', jolt: 'cabinet', for: 2.4, every: 6 }),
+      'l-keeper': work([6.75, 1.5], [5.6, 1.3], { say: 'b_key', jolt: 'cabinet', for: 2.4, every: 6 }),
       'l-forgotten': work([1.2, 4.75], [.6, 3.7], { say: 'b_zzz', every: 7 }),
       'l-lost-found': work([4.0, 4.4], [5.6, 3.6], { say: 'b_sock', every: 4, puff: [3.6, 1.6, 5.5], jolt: 'halos' }),
     },
     visit: [[8.6, 7.35], [10.9, 6.5]],
     exits: [{ mark: 'up', path: makePath([J, [6.9, 4.2], [AX, 3.2], [AX, -1.6]], .8), over: [], speed: 1.7, fade: 3.4, y: (_x, _z, left) => .1 + Math.sin(left * 2) * .08, tint: (s) => mix([.95, .95, 1.05], [.8, .8, 1], Math.min(1, s.out / 5)) }],
-    trot: [[8.5, 3.6], [6.0, 3.2], [2.6, 3.7], [5.9, 4.8], [9.4, 4.4], [9.6, 6.0]], barks: [0, 2],
-    spots: [[2.8, 4.4, 0.1], [9.4, 4.8, 0.1], [0.1, 4.2, 1], [8.8, 0.2, 1], [5.4, 4.8, 0.1]],
+    trot: [[8.5, 3.6], [6.0, 3.2], [2.6, 3.7], [7.4, 4.8], [9.4, 4.4], [9.6, 6.0]], barks: [0, 2],
+    spots: [[2.8, 4.4, 0.1], [9.4, 4.8, 0.1], [0.1, 4.2, 1], [8.8, 0.2, 1], [7.8, 4.9, 0.1]],
   },
   look: {
     floor: { 1: 1, 2: 1, 3: 5 }, floor2: '#b9b2cc', back: '#aaa5c0',
@@ -60,7 +60,7 @@ const limbo: Recipe = {
       const y = k.counter(foot.counter, { body: wood, top, tt: T.wood, panel: k.by('#94867f', '#85788a', '#76688a'), trim: L === 3 ? C.brass : undefined });
       b.box(3.1, y, 5.6, .8, .3, .5, KRAFT, 0); for (let i = 0; i < k.by(2, 4, 6); i++) b.add(ring(.16), b.mat(2.85 + (i % 3) * .24, y + .36 + (i >> 1) * .07, 5.6, { x: 1.2, z: i * .5 }), '#ffd86a', T.glow);
       b.ball(4.75, y + .12, 5.6, .16, '#d8586a', 0, { sx: 1.3, sy: .7 }, 8); if (L > 1) { b.papers(4.4, y, 5.6, .3, .3, .4, 1); k.candle(2.5 + .25, y, 5.85, .2); }
-      crane(k, J, [7.9, 4.95], 0, k.by('#8a7f86', '#8a7f9a', C.brass), T.metal, 4.4);
+      crane(k, J, [5.7, 4.85], 0, k.by('#8a7f86', '#8a7f9a', C.brass), T.metal, 4.4);
       if (foot.box7) { const h = k.table(foot.box7, .9, top, wood); b.papers(1.0, h, 2.65, .35, .3, .4, 2); b.papers(1.9, h, 2.65, .3, .16, .4, 1); }
       if (foot.index) { lectern(b, 3.8, 2.62, wood); k.candle(4.3, 1.0, 2.6, .24); b.cyl(4.3, 0, 2.6, .05, .05, 1.0, wood, T.wood, 6); }
       if (foot.crate) { k.crate(.5, 0, 5.78, .62, '#9a8474'); b.papers(1.1, 0, 5.78, .55, .5, .5, 3); k.candle(1.1, .5, 5.78, .2); }

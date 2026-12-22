@@ -38,7 +38,7 @@ export class Builder {
   rect(o: Rect, y: number, h: number, c: string, t = 0) { return this.box((o[0] + o[2]) / 2, y, (o[1] + o[3]) / 2, o[2] - o[0], h, o[3] - o[1], c, t); }
   cyl(x: number, y: number, z: number, r0: number, r1: number, h: number, c: string, t = 0, seg = 14, r?: Turn) { return this.add(new THREE.CylinderGeometry(r1, r0, h, seg), this.mat(x, y + h / 2, z, r), c, t); }
   ball(x: number, y: number, z: number, r: number, c: string, t = 0, q: Turn = {}, seg = 12) { return this.add(new THREE.SphereGeometry(r, seg, Math.ceil(seg * .66)), this.mat(x, y, z, q), c, t); }
-  lathe(x: number, y: number, z: number, pts: [number, number][], c: string, t = 0, seg = 14) { return this.add(new THREE.LatheGeometry(pts.map((p) => new THREE.Vector2(...p)), seg), this.mat(x, y, z), c, t); }
+  lathe(x: number, y: number, z: number, pts: [number, number][], c: string, t = 0, seg = 14, r?: Turn) { return this.add(new THREE.LatheGeometry(pts.map((p) => new THREE.Vector2(...p)), seg), this.mat(x, y, z, r), c, t); }
   tube(pts: V3[], r: number, c: string, t = 0, seg = 10, rs = 6) { return this.add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map((p) => new THREE.Vector3(...p))), seg, r, rs), new THREE.Matrix4(), c, t); }
   papers(x: number, y: number, z: number, w: number, h: number, d: number, n = 0) { this.box(x, y, z, w, h, d, C.paper, T.paper, { y: ((n * 7) % 5 - 2) * .05 }); return this; }
   scroll(x: number, y: number, z: number, l: number, ry = 0) { this.cyl(x, y - l / 2 + .09, z, .09, .09, l, C.paper, 0, 10, { z: Math.PI / 2, y: ry }); this.cyl(x, y - .05 + .09, z, .1, .1, .1, C.red, 0, 10, { z: Math.PI / 2, y: ry }); return this; }

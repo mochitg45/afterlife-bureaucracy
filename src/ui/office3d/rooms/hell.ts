@@ -26,9 +26,9 @@ const hell: Recipe = {
     judge: 'd-imp',
     posts: {
       'd-foreman': work([1.5, 1.8], [.6, 2.6], { jolt: 'furnace', for: 1.6, say: 'b_flame', kind: 'kick', puff: [3.5, 1.2, 1.7], every: 4, carry: 'paper' }),
-      'd-steward': work([7.1, 1.6], [8.7, .9], { jolt: 'forks', say: 'b_star', for: 1, puff: [7.2, 2.4, .7] }),
+      'd-steward': work([8.0, 1.5], [8.8, .9], { jolt: 'forks', say: 'b_star', for: 1, puff: [7.2, 2.4, .7] }),
       'd-duke': work([10.2, 1.25], [11.5, 3.3], { say: 'b_zzz', every: 5, jolt: 'cup' }),
-      'd-imp': work([5.9, 3.75], [8.0, 3.5], { say: 'b_clip', jolt: 'jars', for: 1.5, puff: [5.2, 1.8, 4.9], every: 4 }),
+      'd-imp': work([5.5, 3.75], [8.0, 3.5], { say: 'b_clip', jolt: 'jars', for: 1.5, puff: [5.2, 1.8, 4.9], every: 4 }),
       'd-hr': work([1.5, 4.35], [2.9, 3.4], { say: 'b_clip', puff: [1.6, 1.4, 5.4], every: 5, carry: 'env' }),
     },
     visit: [[8.95, 4.95], [11.0, 4.6]],

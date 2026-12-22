@@ -1,3 +1,4 @@
+import { coveredHeads } from './headCover';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { content } from '../../data';
 import { SPOTS } from '../../engine/incidents';
@@ -140,6 +141,12 @@ for (const [id, load] of Object.entries(ROOMS)) describe(`room: ${id}`, () => {
     expect(JSON.stringify(sim.crew.map((w) => [w.x, w.z]))).toBe(at);
     expect(ANIMS.bev.walk).toBeUndefined(); // the day this fails, Bev starts her round by herself
   });
+
+  it('hides nobody\'s face behind the stamp, its crane, the furniture or a colleague', () => {
+    const ctx = new Proxy({}, { get: () => () => ({ addColorStop() {} }), set: () => true });
+    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(ctx as never);
+    for (const level of [1, 2, 3] as OfficeLevel[]) expect(coveredHeads(room, level).filter((c) => c.share > .04), `level ${level}`).toEqual([]); // 2 of 49 points: a hair, not a face
+  }, 60_000);
 
   it('builds at every level, with a picture for every frame', () => {
     const ctx = new Proxy({}, { get: (_t, k) => (k === 'createLinearGradient' || k === 'createRadialGradient' ? () => ({ addColorStop() {} }) : () => undefined), set: () => true });

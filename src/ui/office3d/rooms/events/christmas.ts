@@ -28,7 +28,7 @@ export default stage({
     d({ b, L }, x, y, z) { for (let i = 0; i < 1 + L; i++) b.box(x - .5 + i * .32, y + (i % 2) * .02, z, .28, .28, .28, '#bfe6f6', 0, { y: i * .4 }); },
   },
   rope: ['#c9a873', '#3f7a48', '#c8402f'], post: (k) => (x, z) => { k.b.cyl(x, 0, z, .24, .2, .1, C.brass, k.L === 1 ? T.wood : T.metal, 10); if (k.L === 1) { k.b.cyl(x, .1, z, .07, .07, 1.0, '#b98654', T.wood, 8); k.b.ball(x, 1.16, z, .11, '#c8402f', 0); } else { k.b.cyl(x, .1, z, .075, .075, .95, '#fff4ea', 0, 8); for (let i = 0; i < 4; i++) k.b.cyl(x, .18 + i * .24, z, .085, .085, .1, '#d8443a', 0, 8); k.b.ball(x, 1.15, z, .13, C.brass, T.metal); } },
-  lamps: { 1: [[8.8, 4.5, 1.6]], 2: [[4.4, 4.6, 1.8], [9.4, 4.5, 1.8]], 3: [[4.4, 4.6, 1.8], [9.4, 4.5, 1.8]], shade: 'lantern' },
+  lamps: { 1: [[8.2, 4.6, 2]], 2: [[4.4, 4.6, 1.8], [9.4, 4.5, 1.8]], 3: [[4.4, 4.6, 1.8], [9.4, 4.5, 1.8]], shade: 'lantern' },
   dress(k) {
     const { b, bare, L, foot } = k, brick = '#a5563f';
     // the hearth and its chimney: the way out

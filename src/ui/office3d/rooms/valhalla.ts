@@ -31,8 +31,8 @@ const valhalla: Recipe = {
     judge: 'v-shieldmaiden',
     posts: {
       'v-skald': work([1.5, 1.65], [.7, 1.2], { say: 'b_note', jolt: 'verse', for: 2.5, every: 4, carry: 'paper' }),
-      'v-quartermaster': work([5.95, 1.65], [7.7, .9], { say: 'b_horn', jolt: 'mead', for: 1.6, every: 4, kind: 'drop', puff: [5.7, 1.0, 1.0], carry: 'stack' }),
-      'v-valkyrie': work([8.1, 3.0], [8.0, 1.2], { say: 'b_horn', jolt: 'horn', for: 1.4, every: 6 }),
+      'v-quartermaster': work([6.95, 1.35], [7.8, .9], { say: 'b_horn', jolt: 'mead', for: 1.6, every: 4, kind: 'drop', puff: [5.7, 1.0, 1.0], carry: 'stack' }),
+      'v-valkyrie': work([8.4, 3.3], [8.0, 1.2], { say: 'b_horn', jolt: 'horn', for: 1.4, every: 6 }),
       'v-shieldmaiden': work([2.9, 4.1], [4.9, 3.3], { say: 'b_star', every: 4, puff: [3.1, 1.6, 5.2], jolt: 'axe' }),
       'v-einherjar': work([1.5, 6.75], [.8, 6.0], { say: 'b_ok', every: 5, jolt: 'spar', for: 1.2, kind: 'kick', puff: [.6, 1.0, 7.3], carry: 'paper' }),
     },
@@ -80,7 +80,7 @@ const valhalla: Recipe = {
       if (L > 2) { for (const z of [5.0, 8.6]) { b.tube([[.2, 4.5, z - .7], [.35, 4.7, z], [.2, 4.5, z + .7]], .06, C.brass, T.metal, 6); } bare.box(3.9, .006, 2.2, 2.4, .02, 1.5, '#8a6a50', 0); k.rug(7.0, 5.9, 1.5, 1.2, '#8f2f35'); }
       bare.cyl(1.1, 0, 9.3, .85, .85, .02, k.by('#a98455', '#8a6246', '#7a4a3a'), 0, 18); if (L > 1) b.ball(1.95, .1, 9.0, .2, '#8a6246', 0, { sy: .6 }, 8);
       k.ropes((x, z) => { b.cyl(x, 0, z, .2, .16, .1, dark, T.wood, 10); b.cyl(x, .1, z, .08, .07, .95, L === 3 ? C.brass : wood, L === 3 ? T.metal : T.wood, 8); b.ball(x, 1.14, z, .14, L === 3 ? C.brass : wood, L === 3 ? T.metal : T.wood, { sx: 1.15 }, 8); if (L > 1) for (const s of [-1, 1]) b.add(new THREE.ConeGeometry(.045, .14, 5), b.mat(x + s * .08, 1.28, z), L === 3 ? C.brass : wood, T.wood); }, k.by('#c9a873', '#b98a5a', '#b5403a'), k.by(.05, .075, .075), 1, k.by(2.4, 2.1, 2.1));
-      for (const [x, yy, z] of k.by([[4.6, 4.4, 1.8]], [[4.6, 4.5, 1.8], [8.4, 4.7, 1.6]], [[4.6, 4.5, 1.9], [8.6, 4.6, 1.6], [2.4, 4.5, 3.4]]) as [number, number, number][]) k.lamp(x, yy, z);
+      for (const [x, yy, z] of k.by([[2, 4.3, 2]], [[2, 4.3, 2]], [[2, 4.3, 2]]) as [number, number, number][]) k.lamp(x, yy, z);
     },
     ram: head('#8f2f35', C.brass, '#8a5c38', C.brass),
     parts: () => [

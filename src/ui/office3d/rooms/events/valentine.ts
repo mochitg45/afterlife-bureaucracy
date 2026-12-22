@@ -27,7 +27,7 @@ export default stage({
     c({ b, L }, x, y, z) { heart(b, x - .22, y + .1, z + .05, .3, '#8f2f45'); for (let i = 0; i < L; i++) b.cyl(x + .3 + (i % 2) * .1, y + i * .12, z, .19 - i * .03, .19 - i * .03, .12, ['#6b3a28', '#8a4f34', '#f3dcc0'][i], 0, 12); },
     d({ b, L }, x, y, z) { b.papers(x + .5, y, z, .5, .2 + L * .06, .5, 1); },
   },
-  rope: ['#d9a5a0', '#d8586a', '#c8324e'], lamps: { 1: [[2.6, 4.4, 1.7]], 2: [[2.4, 4.4, 1.7], [9.6, 4.4, 1.7]], 3: [[2.4, 4.4, 1.7], [9.6, 4.4, 1.7]], bulb: '#ffd9c0' },
+  rope: ['#d9a5a0', '#d8586a', '#c8324e'], lamps: { 1: [[8.2, 5.0, 2]], bulb: '#ffd9c0' },
   dress(k, [, , , z1]) {
     const { b, bare, L, foot } = k, gold = k.by('#d8ae92', C.brass, C.brass);
     // steps to a tall window with a heart in it
