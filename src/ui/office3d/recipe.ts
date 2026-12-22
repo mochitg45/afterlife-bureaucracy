@@ -61,8 +61,8 @@ export interface Plan {
   queue: Path;
   cap: Record<OfficeLevel, number>;
   posts: Record<string, Post>;
-  /** Where the two visiting cards stand. */
-  visit: [Pt, Pt];
+  /** Where the two visiting cards stand; an event desk has no visitors. */
+  visit?: [Pt, Pt];
   exits: Exit[];
   /** The pet's round; it stops to bark at the listed stops. */
   trot: Pt[]; barks: number[];

@@ -190,10 +190,10 @@ export class Sim {
 
   /** Takes on a new roster or level. People already here carry on with what they were doing. */
   set(s: SimState): void {
-    const { posts, visit, cap, trot } = this.plan, levelUp = s.level > this.level, cards = s.cards ?? [], crew = s.crew.filter((c) => posts[c.id]);
+    const { posts, visit, cap, trot } = this.plan, levelUp = s.level > this.level, cards = visit ? s.cards ?? [] : [], crew = s.crew.filter((c) => posts[c.id]);
     this.level = s.level; this.crewIds = crew.map((c) => c.id); this.depth = depthFor(!!s.premium);
     this.foot = this.plan.layout({ level: s.level, crew: this.crewIds, cards: cards.length });
-    cards.forEach((_, i) => { const [x, z] = visit[i]; this.foot[`card${i}`] = [x - 0.3, z - 0.3, x + 0.3, z + 0.3]; });
+    cards.forEach((_, i) => { const [x, z] = visit![i]; this.foot[`card${i}`] = [x - 0.3, z - 0.3, x + 0.3, z + 0.3]; });
     this.grid = grid(this.foot, this.depth);
     this.rounds.clear();
     const keep = (list: Walker[], id: string) => list.find((w) => w.id === id);
@@ -205,8 +205,8 @@ export class Sim {
     });
     if (this.drawer && !this.aisle) this.drawer = null;
     this.cards = cards.map((c, i) => {
-      const old = keep(this.cards, c.id), w = old ?? this.arrive(c.id, 'card', c.art, visit[i], () => null);
-      [w.x, w.z] = visit[i]; w.rarity = c.rarity; w.face = i ? -1 : 1;
+      const old = keep(this.cards, c.id), w = old ?? this.arrive(c.id, 'card', c.art, visit![i], () => null);
+      [w.x, w.z] = visit![i]; w.rarity = c.rarity; w.face = i ? -1 : 1;
       return w;
     });
     const one = (cur: Walker | null, id: string | undefined, kind: Kind, at: Pt, script: (w: Walker) => Script) =>
