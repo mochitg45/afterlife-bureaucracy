@@ -46,7 +46,7 @@
       "id": "office-3d",
       "target": "stamp",
       "title": "The office has come to life.",
-      "text": "Your stamp now sits in this corner. Everyone you hire takes up a post in the room; tap them to say hello. Each department is refurnished at {proper} hires of its own, and again at {grand}."
+      "text": "Your stamp now sits in this corner. Everyone you hire takes up a post in the room; tap them to say hello. This department is refurnished at {proper} hires of its own, and again at {grand}."
     },
     {
       "id": "speed-bar",

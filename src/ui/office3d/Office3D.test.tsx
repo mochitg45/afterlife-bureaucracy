@@ -151,6 +151,7 @@ describe('Intake 3D office', () => {
     expect(tip(true)?.text).toMatch(/25.*120/);
     expect(tip(false)).toBeNull();
     expect(tip(true, 'hell')?.id).toBe('office-3d');
+    expect(tip(true, 'limbo')?.text).toMatch(/200.*300/); // the numbers of the room you are in
   });
 });
 

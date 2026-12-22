@@ -10,7 +10,7 @@ import { canAudit } from '../../engine/prestige';
 import { dupesForNextStar, MAX_STARS, PITY_SENIOR, PULL_COST, TEN_PULL_COST } from '../../engine/gacha';
 import { CoachMark } from '../components/CoachMark';
 import type { TabId } from '../components/TabBar';
-import { LEVEL_AT, office3d } from '../office3d/office';
+import { DEPT_LEVEL_AT, LEVEL_AT, office3d } from '../office3d/office';
 
 export interface TipContext {
   tab: TabId;
@@ -36,8 +36,10 @@ function relevant(id: TipId, s: GameState, content: Content, ctx: TipContext): R
   const lead = dept?.staff[0];
   const leadOwned = lead ? s.staff[lead.id] ?? 0 : 0;
   switch (id) {
-    case 'office-3d':
-      return office && ctx.office3d ? { proper: LEVEL_AT[2], grand: LEVEL_AT[3] } : null;
+    case 'office-3d': {
+      const at = DEPT_LEVEL_AT[s.activeDept] ?? LEVEL_AT;
+      return office && ctx.office3d ? { proper: at[2], grand: at[3] } : null;
+    }
     case 'speed-bar':
       return office && leadOwned > 0 ? {} : null;
     case 'staff-milestone':
