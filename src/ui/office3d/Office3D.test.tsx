@@ -14,7 +14,7 @@ vi.mock('./view', () => ({
   OfficeView: {
     create: async (_c: HTMLCanvasElement, opts: ViewOpts) => {
       if (h.fail) throw new Error('no context');
-      const v = { opts, stamp: vi.fn(), setState: vi.fn(async () => {}), setFront: vi.fn(), hold: vi.fn(), poke: vi.fn(), pick: () => 'stamp', dispose: vi.fn() };
+      const v = { opts, stamp: vi.fn(), setState: vi.fn(async () => {}), setFront: vi.fn(), hold: vi.fn(), poke: vi.fn(), pick: () => 'stamp', dispose: vi.fn(), spot: () => null };
       h.views.push(v);
       return v;
     },
@@ -38,7 +38,7 @@ const live = () => waitFor(() => expect(status()).toBe('live'));
 
 beforeEach(() => {
   h.fail = false; h.views.length = 0;
-  Object.assign(office3d, { live: false, strikes: 0, level: 0 });
+  Object.assign(office3d, { live: null, strikes: 0, seen: {} });
   vi.stubGlobal('WebGL2RenderingContext', class {});
   document.elementFromPoint = () => canvas();
   HTMLCanvasElement.prototype.getBoundingClientRect = () => new DOMRect(0, 10, 300, 300); // on screen; jsdom lays nothing out
@@ -127,7 +127,7 @@ describe('Intake 3D office', () => {
     seed({ activeDept: 'intake', staff: { dave: 24 } });
     const first = render(<StampButton />);
     await live();
-    expect(h.views[0].opts.state).toMatchObject({ level: 1, crew: ['dave'] });
+    expect(h.views[0].opts.state).toMatchObject({ level: 1, crew: [{ id: 'dave', art: 'dave' }] });
     first.unmount();
     act(() => seed({ activeDept: 'intake', staff: { dave: 25 } }));
     render(<StampButton />);
@@ -148,6 +148,6 @@ describe('Intake 3D office', () => {
     expect(tip(true)?.id).toBe('office-3d');
     expect(tip(true)?.text).toMatch(/25.*120/);
     expect(tip(false)).toBeNull();
-    expect(tip(true, 'hell')).toBeNull();
+    expect(tip(true, 'hell')?.id).toBe('office-3d');
   });
 });

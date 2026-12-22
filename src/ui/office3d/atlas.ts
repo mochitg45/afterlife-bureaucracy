@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { ANIMS, animFrameUrl, type Clip } from '../anim/manifest';
 import faceCounts from '../../data/soul-faces.json';
+import { EXTRAS } from './extras';
 
 /**
  * Packs the game's own character frames into one texture, so the whole crowd draws in one call.
@@ -36,8 +37,8 @@ export const loadImage = (src: string): Promise<HTMLImageElement | null> => new 
 
 interface Item { name: string; img: CanvasImageSource; sx: number; sy: number; sw: number; sh: number; ax: number; ay: number; w: number; h: number }
 
-/** `arts` are art names (dave, gary-break, folio): whoever is in the room. */
-export async function buildAtlas(arts: string[]): Promise<Atlas> {
+/** `arts` are art names (dave, gary-break, folio): whoever is in the room. `babies`: the newborns its exits hand out. */
+export async function buildAtlas(arts: string[], babies: string[] = []): Promise<Atlas> {
   const clips = new Map<string, number>(), jobs: Promise<{ name: string; img: HTMLImageElement | null; foot: number; cx: number }>[] = [];
   const clip = (art: string, c: Clip, foot = FOOT, cx = CX) => {
     const have = ANIMS[art]?.[c] ?? 0, n = Math.min(have, MAX_FRAMES);
@@ -49,6 +50,7 @@ export async function buildAtlas(arts: string[]): Promise<Atlas> {
     for (const c of ['work', 'happy', 'true', 'walk', 'bark'] as Clip[]) clip(art, c);
     if (!ANIMS[art]) jobs.push(loadImage(`${BASE}art/chars/${art}.webp`).then((img) => ({ name: `${art}_still`, img, foot: 0, cx: 0 })));
   }
+  for (const b of babies) jobs.push(loadImage(`${BASE}art/anim/reborn/${b}.webp`).then((img) => ({ name: `baby_${b}_still`, img, foot: 0, cx: 0 })));
   clip('soul', 'walk', 168);
   clip('fire', 'burn', 120, 90);
   clip('wings', 'flap', 75, 120);
@@ -74,12 +76,17 @@ export async function buildAtlas(arts: string[]): Promise<Atlas> {
     const im = img!, kx = im.naturalWidth / S, ky = im.naturalHeight / S;
     const sx = Math.max(0, (x0 - 1) * kx), sy = Math.max(0, (y0 - 1) * ky), sw = Math.min(im.naturalWidth, (x1 + 2) * kx) - sx, sh = Math.min(im.naturalHeight, (y1 + 2) * ky) - sy;
     if (name.endsWith('_still')) { // a portrait with no clips: as tall as everybody else, standing on the bottom of its drawing
-      const k = 134 / sh;
-      items.push({ name, img: im, sx, sy, sw, sh, w: Math.round(sw * k), h: 134, ax: sw * k / 2, ay: 130 });
+      const H = name.startsWith('baby_') ? 74 : 134, k = Math.min(H / sh, H * 1.05 / sw);
+      items.push({ name, img: im, sx, sy, sw, sh, w: Math.round(sw * k), h: Math.round(sh * k), ax: sw * k / 2, ay: sh * k - 4 });
     } else items.push({ name, img: im, sx, sy, sw, sh, w: Math.ceil(sw), h: Math.ceil(sh), ax: cx - sx, ay: foot - sy });
   });
   FACE_IDS.forEach((id, i) => { const im = faces[i]; if (im) items.push({ name: `face_${id}`, img: im, sx: 0, sy: 0, sw: im.naturalWidth, sh: im.naturalHeight, w: FACE, h: FACE, ax: FACE / 2, ay: FACE / 2 }); });
   for (const [name, [x, y, w, h, ax, ay]] of Object.entries(PROPS)) items.push({ name, img: props, sx: x, sy: y, sw: w, sh: h, w, h, ax, ay });
+  for (const [name, [w, h, ax, ay, draw]] of Object.entries(EXTRAS)) {
+    const c = document.createElement('canvas'); c.width = w; c.height = h;
+    const g = c.getContext('2d')!; g.lineJoin = g.lineCap = 'round'; draw(g);
+    items.push({ name, img: c, sx: 0, sy: 0, sw: w, sh: h, w, h, ax, ay });
+  }
 
   // shelves, tallest first
   items.sort((a, b) => b.h - a.h);

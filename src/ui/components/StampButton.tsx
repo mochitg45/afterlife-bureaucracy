@@ -5,6 +5,8 @@ import { formatNumber } from '../../engine/format';
 import { t } from '../../i18n';
 import { LivingOffice } from './LivingOffice';
 import { Office3D, useOffice3d } from '../office3d/Office3D';
+import { deptOffice, roomFor } from '../office3d/office';
+import { soulCard } from './soulFace';
 import { OfficeIncidents } from './OfficeIncidents';
 import { emitStamp } from '../stampEvents';
 import { useCombo, ComboLabel } from '../hooks/useCombo';
@@ -17,6 +19,7 @@ interface Spark { id: number; dx: number; dy: number }
 
 const reducedMotion = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+const faceId = (line: string) => /([a-z]-\d\d)\.webp$/.exec(soulCard(line).faces[0] ?? '')?.[1] ?? null;
 const DEPT_ART = new Set(['intake', 'heaven', 'hell', 'reincarnation', 'limbo', 'valhalla']);
 
 function deptSceneUrl(deptId: GameState['activeDept']) {
@@ -73,8 +76,9 @@ export function StampButton() {
   const [inks, setInks] = useState<Ink[]>([]);
   const [sparks, setSparks] = useState<Spark[]>([]);
   const { combo, hit } = useCombo();
-  // Intake is a 3D room; every other department, and Intake whenever 3D is unavailable, keeps the painting.
-  const office = useOffice3d(activeDept === 'intake');
+  // Every department is a 3D room; whenever 3D is unavailable it keeps the painting.
+  const office = useOffice3d(roomFor(activeDept));
+  const front = useGame((s) => faceId(s.queueLine));
   const corner = office.status !== 'off';
 
   const onStamp = () => {
@@ -125,8 +129,8 @@ export function StampButton() {
             <LivingOffice dept={activeDept} />
           </div>
         )}
-        {corner && <Office3D office={office} onStamp={onStamp} />}
-        <OfficeIncidents />
+        {corner && <Office3D key={office.room} office={{ ...office, room: office.room! }} who={(s) => deptOffice(s, activeDept)} front={front} onIdleStamp={rotateQueue} onStamp={onStamp} />}
+        <OfficeIncidents spot={office.status === 'live' ? office.spot : undefined} />
         {corner && <div className="blotter" aria-hidden="true">{inkMarks}</div>}
         <div className="stamp-fx" aria-hidden="true">
           {!corner && inkMarks}

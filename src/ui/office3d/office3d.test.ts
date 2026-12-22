@@ -1,20 +1,38 @@
-import { describe, expect, it } from 'vitest';
-import { intakeCrew, intakeHired, LEVEL_AT, officeLevel, type OfficeLevel } from './office';
+import { beforeAll, describe, expect, it, vi } from 'vitest';
+import { content } from '../../data';
+import { ANIMS } from '../anim/manifest';
+import { deptOffice, eventOffice, EVENT_LEVEL_AT, LEVEL_AT, officeLevel, type OfficeLevel } from './office';
 import { FpsGuard, QUALITY } from './quality';
-import { QUEUE_CAP, Sim, STEP, type SimState } from './sim';
+import { DEPTH, depthFor, Sim, STEP, W, type SimState } from './sim';
+import { Builder, Kit, Painter } from './kit';
+import type { Plan, Pt, Recipe } from './recipe';
+import { ROOMS } from './rooms';
+import intake from './rooms/intake';
 
 const STAFF = ['dave', 'seraphine', 'gary', 'auditor'];
 const CARDS = [{ id: 'c-a', art: 'ferro', rarity: 'senior' }, { id: 'c-b', art: 'bev', rarity: 'executive' }];
+const people = (ids: string[]) => ids.map((id) => ({ id, art: id }));
+const plan = intake.plan;
 
 describe('office level', () => {
   it('grows at the hiring thresholds and starts at 1 with nobody hired', () => {
-    expect([0, 1, LEVEL_AT[2] - 1].map(officeLevel)).toEqual([1, 1, 1]);
-    expect([LEVEL_AT[2], LEVEL_AT[3] - 1].map(officeLevel)).toEqual([2, 2]);
-    expect([LEVEL_AT[3], 9999].map(officeLevel)).toEqual([3, 3]);
+    expect([0, 1, LEVEL_AT[2] - 1].map((n) => officeLevel(n))).toEqual([1, 1, 1]);
+    expect([LEVEL_AT[2], LEVEL_AT[3] - 1].map((n) => officeLevel(n))).toEqual([2, 2]);
+    expect([LEVEL_AT[3], 9999].map((n) => officeLevel(n))).toEqual([3, 3]);
   });
-  it('counts Intake staff only', () => {
-    expect(intakeHired({ dave: 20, gary: 4, 'h-cherub': 500 })).toBe(24);
-    expect(intakeCrew({ gary: 1, dave: 2, seraphine: 0, 'd-imp': 9 })).toEqual(['dave', 'gary']);
+  it('counts only the department\'s own hires, and draws them by their art', () => {
+    const staff = { dave: 20, gary: 4, 'h-cherub': 500, seraphine: 0 };
+    expect(deptOffice({ staff, event: null }, 'intake')).toEqual({ level: 1, crew: [{ id: 'dave', art: 'dave' }, { id: 'gary', art: 'gary' }] });
+    expect(deptOffice({ staff, event: null }, 'heaven')).toEqual({ level: 3, crew: [{ id: 'h-cherub', art: 'choir-cherub' }] });
+  });
+  it('puts up the trimmings only while Christmas runs', () => {
+    const event = (key: string) => ({ staff: {}, event: { key } as never });
+    expect(deptOffice(event('christmas-2026'), 'hell').season).toBe('christmas');
+    expect(deptOffice(event('newyear-2026'), 'hell').season).toBeUndefined();
+  });
+  it('grows an event desk sooner, from that event\'s hires', () => {
+    const xmas = content.events.specials.find((e) => e.id === 'christmas')!.staff;
+    expect(eventOffice(xmas, { 'xm-elf': EVENT_LEVEL_AT[2], dave: 900 })).toEqual({ level: 2, crew: [{ id: 'xm-elf', art: 'xm-elf' }] });
   });
 });
 
@@ -38,66 +56,113 @@ describe('FpsGuard', () => {
 });
 
 /** Plays one office and fails on anybody overlapping or walking through furniture. */
-function audit(state: SimState, tapping: boolean, seconds: number) {
-  const sim = new Sim(state, { seed: state.level * 100 + state.crew.length });
-  const bad = new Set<string>();
-  const min = { soul: 9, staff: 9, wall: 9 };
+function audit(plan: Plan, state: SimState, tapping: boolean, seconds: number, walks?: (art: string) => boolean) {
+  const sim = new Sim(plan, state, { seed: state.level * 100 + state.crew.length, walks });
+  const bad = new Set<string>(), over = new Set(plan.exits.flatMap((e) => e.over)), strolled = new Set<string>();
   for (let i = 0; i < seconds / STEP; i++) {
     if (tapping && sim.t % 20 < 10 && i % 10 === 0) sim.tap(i % 200 === 0); // six taps a second, ten seconds on, ten off
     sim.update();
     sim.ev.length = 0;
-    if (i % 3) continue;
+    if (i % 4) continue;
     const q = sim.souls;
-    for (let a = 1; a < q.length; a++) for (let b = 0; b < a; b++) {
-      const d = Math.hypot(q[a].x - q[b].x, q[a].z - q[b].z);
-      min.soul = Math.min(min.soul, d);
-      if (d < 0.9) bad.add('souls overlap');
-    }
+    for (let a = 1; a < q.length; a++) for (let b = 0; b < a; b++) if (Math.hypot(q[a].x - q[b].x, q[a].z - q[b].z) < 0.9) bad.add('souls overlap');
     for (const w of sim.walkers()) {
       if (!Number.isFinite(w.x + w.z)) bad.add(`${w.id} lost`);
+      if (w.moving && w.kind === 'staff') strolled.add(w.id);
       for (const [k, o] of Object.entries(sim.foot)) {
         if (w.kind === 'card' && k.startsWith('card')) continue;
-        const d = Math.hypot(Math.max(o[0] - w.x, 0, w.x - o[2]), Math.max(o[1] - w.z, 0, w.z - o[3]));
-        min.wall = Math.min(min.wall, d);
-        if (d < 0.2) bad.add(`${w.id} in ${k}`);
+        if (Math.hypot(Math.max(o[0] - w.x, 0, w.x - o[2]), Math.max(o[1] - w.z, 0, w.z - o[3])) < 0.2) bad.add(`${w.id} in ${k}`);
       }
+      if (w.kind !== 'premium' && w.kind !== 'pet') for (const s of [...q, ...sim.leaving]) if (s.y < 1 && Math.hypot(s.x - w.x, s.z - w.z) < 0.55) bad.add(`soul through ${w.id}`);
     }
-    const people = [...sim.crew, ...sim.cards];
-    for (let a = 1; a < people.length; a++) for (let b = 0; b < a; b++) {
-      const d = Math.hypot(people[a].x - people[b].x, people[a].z - people[b].z);
-      min.staff = Math.min(min.staff, d);
-      if (d < 0.9) bad.add(`${people[a].id} on ${people[b].id}`);
-    }
-    for (const s of [...q, ...sim.leaving]) for (const [k, o] of Object.entries(sim.foot)) {
-      if (k !== 'stairs' && k !== 'pit' && s.x > o[0] && s.x < o[2] && s.z > o[1] && s.z < o[3]) bad.add(`soul in ${k}`);
-    }
+    const crowd = [...sim.crew, ...sim.cards];
+    for (let a = 1; a < crowd.length; a++) for (let b = 0; b < a; b++) if (Math.hypot(crowd[a].x - crowd[b].x, crowd[a].z - crowd[b].z) < 0.9) bad.add(`${crowd[a].id} on ${crowd[b].id}`);
+    for (const s of [...q, ...sim.leaving]) for (const [k, o] of Object.entries(sim.foot)) if (!over.has(k) && s.x > o[0] && s.x < o[2] && s.z > o[1] && s.z < o[3]) bad.add(`soul in ${k}`);
   }
-  return { sim, bad: [...bad], min };
+  return { sim, bad: [...bad], strolled };
 }
 
-describe('office simulation', () => {
-  // every level with nobody, each single hire, and the crew filling up; then full with cards, Cerberus and a pet
-  const crews = [[], ...STAFF.map((s) => [s]), STAFF.slice(0, 2), STAFF.slice(0, 3), STAFF];
-  for (const level of [1, 2, 3] as OfficeLevel[]) {
-    it(`level ${level}: nobody overlaps or walks through furniture`, () => {
-      for (const crew of crews) for (const tapping of [false, true]) {
-        for (const extra of crew.length === 4 ? [{}, { cards: CARDS, premium: 'cerberus', pet: 'folio' }] : [{}]) {
-          const { bad, sim } = audit({ level, crew, ...extra }, tapping, crew.length === 4 ? 90 : 45);
-          expect(bad, `level ${level} [${crew}] tapping=${tapping}`).toEqual([]);
-          if (tapping || crew.length) expect(sim.served).toBeGreaterThan(3);
-        }
-      }
-    }, 30_000);
-  }
+/** Where a floor spot lands on the screen, in room units: right, and up. */
+const onScreen = ([x, z]: Pt): Pt => [x * Math.cos(0.27) - z * Math.sin(0.27), -(x * Math.sin(0.27) + z * Math.cos(0.27)) * Math.sin(0.7)];
 
+for (const [id, load] of Object.entries(ROOMS)) describe(`room: ${id}`, () => {
+  let room: Recipe, crew: string[];
+  beforeAll(async () => { room = (await load()).default; crew = Object.keys(room.plan.posts); });
+
+  it('has a post for everybody who works there', () => {
+    const ev = id.replace(/^event-/, ''), staff = id.startsWith('event-') ? content.events.specials.find((e) => e.id === ev)?.staff ?? content.events.weekly!.staff : content.departments.find((d) => d.id === id)!.staff;
+    expect(room.id).toBe(id);
+    expect([...crew].sort()).toEqual(staff.map((s) => s.id).sort());
+  });
+
+  it('nobody stands in front of anybody else, and everybody is in the picture', () => {
+    const all: [string, Pt][] = [...crew.map((c) => [c, room.plan.posts[c].at] as [string, Pt]), ['card 1', room.plan.visit[0]], ['card 2', room.plan.visit[1]]];
+    const bad: string[] = [];
+    all.forEach(([a, p], i) => {
+      const [x, y] = onScreen(p);
+      if (x < -1.5 || x > 9.6 || y < -6.9) bad.push(`${a} at the edge (${x.toFixed(1)}, ${y.toFixed(1)})`);
+      for (const [b, o] of all.slice(0, i)) { const [u, v] = onScreen(o); if (Math.abs(x - u) < 1.6 && Math.abs(y - v) < 1.4) bad.push(`${a} over ${b}: ${Math.abs(x - u).toFixed(2)} across, ${Math.abs(y - v).toFixed(2)} up`); }
+    });
+    const [jx, jy] = onScreen(room.plan.queue.at(room.plan.queue.len).slice(0, 2) as Pt);
+    for (const [a, p] of all) { const [x, y] = onScreen(p); if (Math.abs(x - jx) < 1.5 && Math.abs(y - jy) < 1.1) bad.push(`${a} at the judging spot`); }
+    expect(bad).toEqual([]);
+  });
+
+  it('nobody overlaps or walks through furniture, at any level, walking or not', () => {
+    for (const level of [1, 2, 3] as OfficeLevel[]) {
+      for (const some of [[], ...crew.map((c) => [c]), crew.slice(0, 2)]) expect(audit(room.plan, { level, crew: people(some) }, true, 12).bad, `level ${level} [${some}]`).toEqual([]);
+      const full = { level, crew: people(crew), cards: CARDS, premium: 'cerberus', pet: 'folio' };
+      expect(audit(room.plan, full, false, 60, () => false).bad, `level ${level} at their posts`).toEqual([]);
+      const { bad, strolled, sim } = audit(room.plan, full, true, 120, () => true); // as if every walk were drawn already
+      expect(bad, `level ${level} walking`).toEqual([]);
+      expect(sim.served).toBeGreaterThan(3);
+      expect([...strolled].sort(), 'everybody has a round to walk').toEqual([...crew].sort());
+      expect(sim.souls.length).toBeGreaterThan(room.plan.cap[level] - 3);
+    }
+  }, 60_000);
+
+  it('keeps whoever has no drawn walk at their post', () => {
+    const sim = new Sim(room.plan, { level: 2, crew: people(crew) }, { walks: () => false });
+    const at = JSON.stringify(sim.crew.map((w) => [w.x, w.z]));
+    for (let i = 0; i < 3600; i++) sim.update();
+    expect(JSON.stringify(sim.crew.map((w) => [w.x, w.z]))).toBe(at);
+    expect(ANIMS.bev.walk).toBeUndefined(); // the day this fails, Bev starts her round by herself
+  });
+
+  it('builds at every level, with a picture for every frame', () => {
+    const ctx = new Proxy({}, { get: (_t, k) => (k === 'createLinearGradient' || k === 'createRadialGradient' ? () => ({ addColorStop() {} }) : () => undefined), set: () => true });
+    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(ctx as never);
+    const p = new Painter([null, null, null, null, null, null]);
+    room.look.signs?.(p);
+    const boxes = Object.entries(p.cells);
+    boxes.forEach(([a, [x, y, w, h]], i) => {
+      expect(x + w <= 1024 && y + h <= 1024, `${a} fits the sheet`).toBe(true);
+      for (const [b, [u, v, q, r]] of boxes.slice(0, i)) expect(x < u + q && u < x + w && y < v + r && v < y + h, `${a} painted over ${b}`).toBe(false);
+    });
+    for (const level of [1, 2, 3] as OfficeLevel[]) for (const premium of [false, true]) {
+      const foot = room.plan.layout({ level, crew }), k = new Kit(level, foot, depthFor(premium), () => true);
+      room.look.build(k);
+      for (const [cell] of k.signs) expect(p.cells[cell], `picture ${cell}`).toBeDefined();
+      const g = k.b.geometry(), pos = g.attributes.position.array;
+      expect(pos.every(Number.isFinite)).toBe(true);
+      expect(pos.length / 3).toBeLessThan(130_000);
+      const head = new Builder(); room.look.ram(head, level);
+      for (const part of room.look.parts?.(level, new Sim(room.plan, { level, crew: people(crew) })) ?? []) part.build(new Builder());
+    }
+    vi.restoreAllMocks();
+    expect(DEPTH).toBeLessThan(W);
+  });
+});
+
+describe('office simulation', () => {
   it('an empty office waits for the player instead of judging by itself', () => {
-    const { sim } = audit({ level: 1, crew: [] }, false, 60);
+    const { sim } = audit(plan, { level: 1, crew: [] }, false, 60);
     expect(sim.served).toBe(0);
-    expect(sim.souls).toHaveLength(QUEUE_CAP[1]);
+    expect(sim.souls).toHaveLength(plan.cap[1]);
   });
 
   it('plays a burst of taps without falling behind, and keeps the golden one', () => {
-    const sim = new Sim({ level: 2, crew: ['dave'] });
+    const sim = new Sim(plan, { level: 2, crew: people(['dave']) });
     let golden = 0, tapped = 0;
     const step = (n: number) => { for (let i = 0; i < n; i++) { sim.update(); for (const e of sim.ev) if (e.type === 'stamp' && e.tapped) { tapped++; if (e.golden) golden++; } sim.ev.length = 0; } };
     for (let i = 0; i < 40; i++) { sim.tap(i === 39); step(2); } // 30 taps a second, faster than anyone can judge
@@ -110,7 +175,7 @@ describe('office simulation', () => {
   });
 
   it('puts the Now Serving face at the front of the line', () => {
-    const sim = new Sim({ level: 1, crew: [] }, { faces: ['m-01'] });
+    const sim = new Sim(plan, { level: 1, crew: [] }, { faces: ['m-01'] });
     sim.setFront('a-07');
     sim.update();
     expect(sim.souls[0].face).toBe('a-07');
@@ -123,11 +188,11 @@ describe('office simulation', () => {
   });
 
   it('hiring, equipping and levelling up mid-shift keep the others where they are', () => {
-    const sim = new Sim({ level: 1, crew: ['dave'] });
+    const sim = new Sim(plan, { level: 1, crew: people(['dave']) });
     for (let i = 0; i < 600; i++) sim.update();
     const dave = sim.crew[0];
     sim.ev.length = 0;
-    sim.set({ level: 2, crew: STAFF, cards: CARDS, premium: 'cerberus', pet: 'pumpkat' });
+    sim.set({ level: 2, crew: people(STAFF), cards: CARDS, premium: 'cerberus', pet: 'pumpkat' });
     expect(sim.crew[0]).toBe(dave);
     expect(sim.walkers().map((w) => w.id)).toEqual([...STAFF, 'c-a', 'c-b', 'cerberus', 'pumpkat']);
     expect(sim.ev.some((e) => e.type === 'relayout' && e.levelUp)).toBe(true);
@@ -137,7 +202,7 @@ describe('office simulation', () => {
   });
 
   it('keeps everyone still under reduced motion until the player stamps', () => {
-    const sim = new Sim({ level: 3, crew: STAFF, premium: 'cerberus', pet: 'folio' }, { still: true });
+    const sim = new Sim(plan, { level: 3, crew: people(STAFF), premium: 'cerberus', pet: 'folio' }, { still: true });
     const at = JSON.stringify(sim.walkers().map((w) => [w.x, w.z]));
     for (let i = 0; i < 1800; i++) sim.update();
     expect(JSON.stringify(sim.walkers().map((w) => [w.x, w.z]))).toBe(at);

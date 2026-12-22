@@ -37,7 +37,7 @@ export const PENALTY_FULL = 0.1;
 export const PENALTY_RAMP_MS = 240_000;
 export const PENALTY_CAP = 0.15;
 
-const SPOTS: [number, number][] = [[28, 14], [64, 14], [18, 40], [76, 44], [46, 70]];
+export const SPOTS: [number, number][] = [[28, 14], [64, 14], [18, 40], [76, 44], [46, 70]];
 
 export const nextSpawnDelay = (rng: () => number = Math.random): number =>
   SPAWN_MIN_MS + rng() * (SPAWN_MAX_MS - SPAWN_MIN_MS);

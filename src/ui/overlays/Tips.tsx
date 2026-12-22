@@ -37,7 +37,7 @@ function relevant(id: TipId, s: GameState, content: Content, ctx: TipContext): R
   const leadOwned = lead ? s.staff[lead.id] ?? 0 : 0;
   switch (id) {
     case 'office-3d':
-      return office && ctx.office3d && s.activeDept === 'intake' ? { proper: LEVEL_AT[2], grand: LEVEL_AT[3] } : null;
+      return office && ctx.office3d ? { proper: LEVEL_AT[2], grand: LEVEL_AT[3] } : null;
     case 'speed-bar':
       return office && leadOwned > 0 ? {} : null;
     case 'staff-milestone':
@@ -133,7 +133,7 @@ export function Tips({ tab }: { tab: TabId }) {
     else if (sawReport.current) setOfflineClosed(true);
   }, [pendingOffline]);
   // Selected as a string so the tick loop re-renders this only when the tip itself changes.
-  const key = useGame((s) => JSON.stringify(pickTip(s.state, shippedContent, { tab, offlineClosed, office3d: office3d.live })));
+  const key = useGame((s) => JSON.stringify(pickTip(s.state, shippedContent, { tab, offlineClosed, office3d: office3d.live === s.state.activeDept })));
   const tip = JSON.parse(key) as ShownTip | null;
   if (!tip || modalOpen) return null;
   const done = () => markTipSeen(tip.id);

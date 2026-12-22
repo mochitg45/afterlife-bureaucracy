@@ -1,6 +1,7 @@
 import * as THREE from 'three';
-import { J, PIT, STAIRS, STEP, Sim, W, type Soul, type Walker } from './sim';
-import { buildParts, buildRoom, drawSigns, inkMaterial, roomMaterial, shared, type Builder } from './room';
+import { STEP, Sim, W, type Soul, type Walker } from './sim';
+import { Builder, C, inkMaterial, Kit, Painter, roomMaterial, shared } from './kit';
+import type { Glow, Part, Pt, Puff, Put, Recipe, RGB } from './recipe';
 import { buildAtlas, FACE_IDS, loadImage, type Atlas } from './atlas';
 import { FpsGuard, QUALITY } from './quality';
 import type { OfficeState } from './office';
@@ -17,12 +18,12 @@ const RARITY: Record<string, [number, number, number]> = { fulltime: [0.35, 0.6,
 /** A second and a half after the last tap the picture drops to 30 frames a second. */
 const BUSY_MS = 1500;
 
-type RGB = readonly [number, number, number];
 interface PutOpts { flip?: boolean; sx?: number; sy?: number; rot?: number; tint?: RGB; a?: number; flat?: boolean; bias?: number; dy?: number }
 interface Item { d: number; p: number[]; uv: number[]; r: number[]; t: number[]; m: number[] }
 interface Fx { f: string; x: number; y: number; z: number; vx: number; vy: number; vz: number; g: number; life: number; t: number; s: number; grow: number; rot: number; vr: number; drag: number; from?: { x: number; z: number }; to?: Walker }
 
 export interface ViewOpts {
+  recipe: Recipe;
   state: OfficeState;
   front: string | null;
   reduced: boolean;
@@ -32,13 +33,16 @@ export interface ViewOpts {
   onLost: (why: 'context' | 'slow') => void;
 }
 
-const artsOf = (s: OfficeState) => [...s.crew, ...s.cards.map((c) => c.art), ...(s.premium ? [s.premium] : []), ...(s.pet ? [s.pet] : [])];
+const artsOf = (s: OfficeState) => [...s.crew.map((c) => c.art), ...s.cards.map((c) => c.art), ...(s.premium ? [s.premium] : []), ...(s.pet ? [s.pet] : [])];
+
+const babiesOf = (p: Recipe['plan']) => p.exits.flatMap((e) => e.baby?.from ?? []);
 
 export class OfficeView {
   /** Loads the art and draws the first frame; rejects if anything the scene needs is missing. */
   static async create(canvas: HTMLCanvasElement, opts: ViewOpts): Promise<OfficeView> {
-    const [atlas, portrait] = await Promise.all([buildAtlas(artsOf(opts.state)), loadImage(`${import.meta.env.BASE_URL}art/chars/dave.webp`)]);
-    return new OfficeView(canvas, opts, atlas, portrait);
+    const { plan, look } = opts.recipe;
+    const [atlas, ...images] = await Promise.all([buildAtlas(artsOf(opts.state), babiesOf(plan)), ...(look.images ?? []).map((u) => loadImage(import.meta.env.BASE_URL + u))]);
+    return new OfficeView(canvas, opts, atlas, images);
   }
 
   readonly sim: Sim;
@@ -49,8 +53,10 @@ export class OfficeView {
   private sun = new THREE.DirectionalLight('#ffe2b0', 1.75);
   private mat = roomMaterial(); private ink = inkMaterial();
   private room: THREE.Group | null = null;
-  private parts!: Record<keyof ReturnType<typeof buildParts>, THREE.Mesh>;
-  private signs: ReturnType<typeof drawSigns>; private signTex: THREE.CanvasTexture; private signMat: THREE.MeshLambertMaterial;
+  private ram!: THREE.Mesh; private parts: [Part, THREE.Mesh][] = [];
+  /** The judging spot, under the big stamp. */
+  private j: Pt;
+  private signs: Painter; private signTex: THREE.CanvasTexture; private signMat: THREE.MeshLambertMaterial;
   private sprites!: THREE.Mesh<THREE.InstancedBufferGeometry, THREE.ShaderMaterial>; private glow!: THREE.Mesh<THREE.InstancedBufferGeometry, THREE.ShaderMaterial>;
   private map: THREE.IUniform<THREE.Texture>;
   private list: Item[] = []; private n = 0; private gn = 0;
@@ -63,19 +69,22 @@ export class OfficeView {
   private seen: ResizeObserver;
   private motes = Array.from({ length: 22 }, (_, i) => [((i * 7.3) % 11) + 0.5, ((i * 1.7) % 4) + 0.4, ((i * 3.9) % 9) + 0.5, i * 1.31]);
 
-  private constructor(private canvas: HTMLCanvasElement, private opts: ViewOpts, private atlas: Atlas, portrait: HTMLImageElement | null) {
+  private constructor(private canvas: HTMLCanvasElement, private opts: ViewOpts, private atlas: Atlas, images: (HTMLImageElement | null)[]) {
+    const { plan, look } = opts.recipe;
     this.wanted = opts.state;
-    this.sim = new Sim(opts.state, { seed: Math.floor(Math.random() * 1e6), still: opts.reduced, faces: FACE_IDS });
+    this.j = plan.queue.at(plan.queue.len).slice(0, 2) as Pt;
+    this.sim = new Sim(plan, opts.state, { seed: Math.floor(Math.random() * 1e6), still: opts.reduced, faces: FACE_IDS });
     this.sim.setFront(opts.front);
     const r = this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
-    r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFShadowMap; r.setClearColor(0, 0);
+    r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFShadowMap; r.setClearColor(look.back ?? 0, look.back ? 1 : 0);
     canvas.addEventListener('webglcontextlost', this.lost);
     const sun = this.sun;
     sun.position.set(3.2, 13, 13.5); sun.target.position.set(6, 0, 5); sun.castShadow = true; sun.shadow.mapSize.set(1024, 1024);
     Object.assign(sun.shadow.camera, { left: -9, right: 9, top: 9, bottom: -9, near: 1, far: 34 });
     sun.shadow.bias = -0.0012; sun.shadow.normalBias = 0.03; sun.shadow.radius = 3;
-    this.scene.add(new THREE.HemisphereLight('#fff3dc', '#b99a86', 2.15), sun, sun.target);
-    this.signs = drawSigns(portrait);
+    if (look.sun) { sun.color.set(look.sun[0]); sun.intensity = look.sun[1]; }
+    this.scene.add(new THREE.HemisphereLight(...(look.hemi ?? ['#fff3dc', '#b99a86', 2.15])), sun, sun.target);
+    this.signs = new Painter(images); look.signs?.(this.signs);
     this.signTex = new THREE.CanvasTexture(this.signs.canvas);
     this.signTex.colorSpace = THREE.SRGBColorSpace; this.signTex.anisotropy = 4;
     this.signMat = new THREE.MeshLambertMaterial({ map: this.signTex, transparent: true, alphaTest: 0.3 });
@@ -92,7 +101,7 @@ export class OfficeView {
   async setState(s: OfficeState): Promise<void> {
     this.wanted = s;
     if (artsOf(s).some((a) => !this.atlas.clips.has(`${a}_work`) && !this.atlas.clips.has(`${a}_walk`) && !this.atlas.f.has(`${a}_still`))) {
-      const next = await buildAtlas(artsOf(s)).catch(() => null); // without the art the newcomer is simply not drawn
+      const next = await buildAtlas(artsOf(s), babiesOf(this.opts.recipe.plan)).catch(() => null); // without the art the newcomer is simply not drawn
       if (this.dead || this.wanted !== s) { next?.tex.dispose(); return; }
       if (next) { this.atlas.tex.dispose(); this.atlas = next; this.map.value = next.tex; }
     }
@@ -190,30 +199,40 @@ export class OfficeView {
     return m;
   }
   private rebuild() {
-    const { level, foot, depth } = this.sim;
+    const { level, foot, depth } = this.sim, { look } = this.opts.recipe;
     if (this.room) { this.scene.remove(this.room); this.room.traverse((o) => { if (o instanceof THREE.Mesh) o.geometry.dispose(); }); }
-    const g = this.room = new THREE.Group(), R = buildRoom(level, foot, depth);
-    shared.uStyle.value = level;
-    g.add(this.mesh(R.b), this.mesh(R.bare, false));
+    const g = this.room = new THREE.Group(), k = new Kit(level, foot, depth, (id) => this.sim.crewIds.includes(id));
+    look.build(k);
+    if (this.wanted.season === 'christmas') festive(k);
+    shared.uFloor.value = look.floor[level]; shared.uFloorC.value.set(look.floor2 ?? '#a2b8a8');
+    const f = look.fog, fc = new THREE.Color(f?.[0] ?? 0); shared.uFog.value.set(fc.r, fc.g, fc.b, f?.[1] ?? 0);
+    shared.uWalls.value.set(...(look.walls ?? [1, 1]));
+    g.add(this.mesh(k.b), this.mesh(k.bare, false));
     // pictures: one mesh, one texture
     const P: number[] = [], U: number[] = [], N: number[] = [], I: number[] = [];
-    R.signs.forEach(([n, x, y, z, w, h, f], i) => {
+    k.signs.forEach(([n, x, y, z, w, h, f], i) => {
       const [a, b, c, d] = this.signs.cells[n], X = f === 'x';
       for (const [s, t] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { P.push(X ? x : x + s * w / 2, y + t * h / 2, X ? z - s * w / 2 : z); U.push((a + (s + 1) / 2 * c) / 1024, 1 - (b + (1 - t) / 2 * d) / 1024); N.push(X ? 1 : 0, 0, X ? 0 : 1); }
       I.push(i * 4, i * 4 + 1, i * 4 + 2, i * 4, i * 4 + 2, i * 4 + 3);
     });
-    const sg = new THREE.BufferGeometry();
-    sg.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); sg.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); sg.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); sg.setIndex(I);
-    g.add(new THREE.Mesh(sg, this.signMat));
-    const b = buildParts(level), p = this.parts = { ram: this.mesh(b.ram), drawer: this.mesh(b.drawer), printer: this.mesh(b.printer), hour: this.mesh(b.hour, false), minute: this.mesh(b.minute, false), pend: this.mesh(b.pend, false) };
-    for (const m of [p.hour, p.minute, p.pend]) m.castShadow = false;
-    g.add(...Object.values(p));
-    p.printer.position.set(0.76, 0, 3.5); p.hour.position.set(6.75, 3.95, 0.36); p.minute.position.set(6.75, 3.95, 0.38); p.pend.position.set(6.75, 3.2, 0.27); p.drawer.visible = false;
-    this.lamps = R.lamps;
+    if (I.length) {
+      const sg = new THREE.BufferGeometry();
+      sg.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); sg.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); sg.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); sg.setIndex(I);
+      g.add(new THREE.Mesh(sg, this.signMat));
+    }
+    const head = new Builder(); look.ram(head, level);
+    this.ram = this.mesh(head); g.add(this.ram);
+    this.parts = (look.parts?.(level, this.sim) ?? []).map((part) => {
+      const b = new Builder(); part.build(b);
+      const m = this.mesh(b, part.ink !== false); m.position.set(...part.at); if (part.ink === false) m.castShadow = false;
+      g.add(m);
+      return [part, m];
+    });
+    this.lamps = k.lamps;
     this.scene.add(g);
-    const put = (i: number, x: number, y: number, z: number, r: number, c: string, k: number) => { shared.uLamps.value[i].set(x, y, z, r); shared.uLampC.value[i].set(c).multiplyScalar(k); };
-    for (let i = 0; i < 3; i++) { const l = R.lamps[i]; if (l) put(i, l[0], l[1] - 0.3, l[2] + 0.3, 6, '#ffc873', level === 1 ? 0.8 : 0.72); else put(i, 0, -99, 0, 1, '#000', 0); }
-    put(3, 9.8, 3.0, 1.4, 4.4, '#ffd98a', 0.95); put(4, 11.0, -0.3, 7.9, 2.6, '#ff6a2a', 0.6); put(5, 0.9, 1.6, 9.55, 2.6, '#7fb0ff', 0.5);
+    const put = (i: number, x: number, y: number, z: number, r: number, c: string, q: number) => { shared.uLamps.value[i].set(x, y, z, r); shared.uLampC.value[i].set(c).multiplyScalar(q); };
+    for (let i = 0; i < 3; i++) { const l = k.lamps[i], o = look.lamp; if (l && o) put(i, l[0], l[1] - 0.3, l[2] + 0.3, o.r ?? 6, o.color, o.k); else put(i, 0, -99, 0, 1, '#000', 0); }
+    for (let i = 0; i < 3; i++) { const o = look.pools?.[i]; if (o) put(i + 3, ...o); else put(i + 3, 0, -99, 0, 1, '#000', 0); }
   }
 
   // ---------- framing ----------
@@ -248,20 +267,27 @@ export class OfficeView {
   /** What did the player tap? `stamp` for the soul being judged, an id for somebody, null for the room. */
   pick(px: number, py: number): string | null {
     const near = (x: number, y: number, z: number, r: number) => { const [a, b] = this.screen(x, y, z); return Math.hypot(a - px, b - py) < r * this.px; };
-    if (near(J[0], 1.4, J[1], 1.3)) return 'stamp';
+    if (near(this.j[0], 1.4, this.j[1], 1.3)) return 'stamp';
     const hit = this.sim.walkers().filter((w) => near(w.x, w.y + (w.kind === 'pet' ? 0.7 : 1.5), w.z, w.kind === 'pet' ? 0.8 : 1)).sort((a, b) => b.z - a.z)[0];
     return hit?.id ?? null;
+  }
+  /** Where the i-th incident goes, in percent of the canvas: a place of the room's own that hides nobody. */
+  spot(i: number): [number, number] | null {
+    const p = this.opts.recipe.plan.spots?.[i];
+    if (!p) return null;
+    const [x, y] = this.screen(...p);
+    return [x / this.canvas.clientWidth * 100, y / this.canvas.clientHeight * 100];
   }
   poke(id: string) { this.sim.poke(id); }
 
   // ---------- effects ----------
-  private puff(f: string, x: number, y: number, z: number, n: number, o: Partial<Record<'v' | 'vy' | 'g' | 'life' | 's' | 'grow' | 'vr' | 'r' | 'drag', number>> = {}) {
+  private puff: Puff = (f, x, y, z, n, o = {}) => {
     if (this.opts.reduced && f !== 'puff') return;
     for (let i = 0; i < n && this.fx.length < MAX_FX; i++) {
       const a = Math.random() * 6.28, s = (o.v ?? 2) * (0.5 + Math.random() * 0.7);
       this.fx.push({ f, x: x + Math.cos(a) * (o.r ?? 0.2), y, z: z + Math.sin(a) * (o.r ?? 0.2), vx: Math.cos(a) * s, vy: (o.vy ?? 2) * (0.6 + Math.random() * 0.6), vz: Math.sin(a) * s * 0.6, g: o.g ?? 0, life: (o.life ?? 0.6) * (0.8 + Math.random() * 0.4), t: 0, s: (o.s ?? 0.012) * (0.75 + Math.random() * 0.5), grow: o.grow ?? 0, rot: Math.random() * 6, vr: (Math.random() - 0.5) * (o.vr ?? 2), drag: o.drag ?? 2 });
     }
-  }
+  };
   private updateFx(dt: number) {
     for (const p of this.fx) {
       p.t += dt;
@@ -273,11 +299,10 @@ export class OfficeView {
     }
     this.fx = this.fx.filter((p) => p.t < p.life);
     this.shake = Math.max(0, this.shake - dt * 3.2);
-    if (Math.random() < dt * 3) this.puff('ember', PIT.x0 + 0.4 + Math.random() * 1.2, -0.8, 7.4 + Math.random(), 1, { v: 0.15, vy: 1.1, life: 1.5, s: 0.0045, vr: 3, drag: 0.2 });
-    if (Math.random() < dt * 2) this.puff('star', 9.1 + Math.random() * 1.4, 2 + Math.random(), 0.7 + Math.random(), 1, { v: 0.1, vy: 0.7, life: 1.4, s: 0.005, vr: 2, drag: 0.2 });
+    this.opts.recipe.look.life?.(dt, this.puff);
   }
   private events() {
-    const s = this.sim;
+    const s = this.sim, J = this.j;
     for (const e of s.ev) {
       if (e.type === 'stamp') {
         const big = e.tapped;
@@ -287,8 +312,9 @@ export class OfficeView {
         if (big) this.puff('star', J[0], 1.3, J[1], e.golden ? 24 : 5, { v: e.golden ? 7 : 4.5, vy: e.golden ? 5 : 2, life: e.golden ? 1 : 0.4, s: e.golden ? 0.015 : 0.009 });
         else this.opts.onIdleStamp();
       } else if (e.type === 'gone') {
-        if (e.v === 'up') this.puff('star', e.x, 3.2, 0.5, 9, { v: 2.4, vy: 1.4, life: 0.8, s: 0.01 });
-        else { this.puff('ember', e.x - 0.4, -0.6, e.z, 9, { v: 1.8, vy: 3.4, life: 0.8, s: 0.01 }); this.puff('smoke', e.x - 0.4, -0.4, e.z, 3, { v: 0.6, vy: 1.6, life: 0.8, s: 0.009, grow: 0.01 }); }
+        this.opts.recipe.look.gone?.(e, this.puff);
+      } else if (e.type === 'born') {
+        this.puff('puff', e.x, e.y + 0.4, e.z, 7, { v: 2.2, vy: 1.4, life: 0.5, s: 0.011, grow: 0.01 }); this.puff('heart', e.x, e.y + 0.8, e.z, 3, { v: 0.8, vy: 2, life: 1, s: 0.013, vr: 0.5 });
       } else if (e.type === 'poof') this.puff('puff', e.x, e.y, e.z, 7, { v: 2.4, vy: 1, life: 0.6, s: 0.013, grow: 0.01 });
       else if (e.type === 'rustle') this.puff('paper', e.x, e.y, e.z, 2, { v: 1, vy: 3, g: 8, life: 0.7, s: 0.006, vr: 6 });
       else if (e.type === 'drop') this.puff('puff', e.x, e.y, e.z, 2, { v: 1, vy: 0.5, life: 0.35, s: 0.006, grow: 0.01 });
@@ -297,7 +323,7 @@ export class OfficeView {
       else if (e.type === 'bribe') this.fx.push({ f: 'env', from: { x: e.from.x, z: e.from.z }, to: e.to, x: e.from.x, y: 1.6, z: e.from.z, vx: 0, vy: 0, vz: 0, g: 0, life: 0.75, t: 0, s: 0.011, grow: 0, rot: 0, vr: 0, drag: 0 });
       else if (e.type === 'relayout') {
         this.rebuild(); this.resize();
-        if (e.levelUp) { this.shake = 0.8; for (const [k, o] of Object.entries(s.foot)) if (!/rope|pit|card/.test(k)) this.puff('puff', (o[0] + o[2]) / 2, 0.8, (o[1] + o[3]) / 2, 5, { v: 2.6, vy: 1.4, life: 0.7, s: 0.016, grow: 0.01, r: 0.5 }); }
+        if (e.levelUp) { this.shake = 0.8; for (const [k, o] of Object.entries(s.foot)) if (!/^(rope|pit|card|hole)/.test(k)) this.puff('puff', (o[0] + o[2]) / 2, 0.8, (o[1] + o[3]) / 2, 5, { v: 2.6, vy: 1.4, life: 0.7, s: 0.016, grow: 0.01, r: 0.5 }); }
       }
     }
     s.ev.length = 0;
@@ -316,20 +342,17 @@ export class OfficeView {
       r: [L * sx, -(f[3] - f[5]) * sy + (o.dy ?? 0), f[2] * sx, f[3] * sy], t: [t ? t[0] : 1, t ? t[1] : 1, t ? t[2] : 1, o.a ?? 1], m: [o.rot ?? 0, o.flat ? 1 : 0, b],
     };
   }
-  private gput(x: number, y: number, z: number, w: number, h: number, r: number, g: number, b: number, a: number, beam = 0, flat = 0) {
+  private gput: Glow = (x, y, z, w, h, r, g, b, a, beam = 0, flat = 0) => {
     if (this.gn >= GMAX) return;
     const A = this.glow.geometry.attributes as Record<string, THREE.BufferAttribute>, i = this.gn++;
     A.iP.setXYZ(i, x, y, z); A.iR.setXYZW(i, w, h, beam, flat); A.iT.setXYZW(i, r, g, b, a);
-  }
+  };
   private shadow(x: number, y: number, z: number, w: number) { this.put('blob', x, y + 0.035, z, w / 68, { flat: true, sy: 0.62, a: 0.5 }); }
-  /** Sprites pick up the light they stand in, so they sit in the same room as the furniture. */
-  private lit(x: number, z: number): RGB {
-    const h = Math.max(0, 1 - Math.hypot(x - 9.8, z - 1.6) / 4), f = Math.max(0, 1 - Math.hypot(x - 10.8, z - 7.9) / 2.6), b = Math.max(0, 1 - Math.hypot(x, z - 9.55) / 2.2);
-    return [1 + h * 0.08 - b * 0.14, 0.975 + h * 0.05 - f * 0.2 - b * 0.06, 0.93 - h * 0.06 - f * 0.36 + b * 0.08];
-  }
+  /** Loose sprites a room sets down itself; `scale` 1 is as big as something carried. */
+  private place: Put = (name, x, y, z, scale, o) => this.put(name, x, y, z, STAFF_K * 0.78 * scale, o);
 
   private actor(w: Walker) {
-    const reduced = this.opts.reduced, dog = w.kind === 'pet' || w.kind === 'premium', has = (c: string) => this.atlas.clips.get(`${w.art}_${c}`) ?? 0;
+    const tint = this.opts.recipe.look.tint(w.x, w.z), reduced = this.opts.reduced, dog = w.kind === 'pet' || w.kind === 'premium', has = (c: string) => this.atlas.clips.get(`${w.art}_${c}`) ?? 0;
     const k = w.kind === 'premium' ? DOG_K : w.kind === 'pet' ? STAFF_K * 0.92 : STAFF_K, t = reduced ? 0 : w.ct;
     let clip = 'work', i = 0, sx = 1, sy = 1, rot = 0, dy = 0, walks = false;
     if (w.react && has(w.react.clip)) {
@@ -343,11 +366,10 @@ export class OfficeView {
     if (w.id === 'seraphine' && !w.rise) dy += 0.17 + Math.sin(t * 3.2) * 0.05; // she never quite touches the floor
     let name = `${w.art}_${clip}_${i}`;
     if (!this.atlas.f.has(name) && this.atlas.f.has(`${w.art}_work_0`)) name = `${w.art}_work_0`; // a frame that failed to load
-    else if (!this.atlas.f.has(name)) { name = `${w.art}_still`; sy *= 1 + Math.sin(t * 2.1) * 0.012; }
+    else if (!this.atlas.f.has(name)) { name = `${w.art}_still`; if (!this.atlas.f.has(name)) { this.stand(w, tint); return; } sy *= 1 + Math.sin(t * 2.1) * 0.012; }
     if (w.drop > 0 && !reduced) { const u = 1 - w.drop / 0.5; dy += (1 - u) ** 2 * 2.2; sy *= 0.9 + 0.1 * u; }
     if (w.kick > 0) rot = Math.sin(w.kick / 0.35 * Math.PI) * 0.3;
-    const flip = dog || walks || w.kind === 'card' ? w.face < 0 : w.id === 'dave'; // at his desk Dave faces the press
-    const tint = this.lit(w.x, w.z);
+    const flip = dog || walks || w.kind === 'card' ? w.face < 0 : w.flip;
     this.shadow(w.x, 0, w.z, (w.kind === 'pet' ? 1 : w.kind === 'premium' ? 1.9 : w.id === 'seraphine' ? 1.25 : 1.5) * (1 - Math.min(0.45, (w.y + dy) * 0.3)));
     const glow = w.rarity ? RARITY[w.rarity] : undefined;
     if (glow) { const a = (w.rarity === 'executive' ? 0.75 + Math.sin(t * 3.5) * 0.25 : 0.8); this.gput(w.x, 0.05, w.z, 3.6, 2.8, ...glow, a, 0, 1); this.gput(w.x, 1.4, w.z - 0.2, 3.4, 3.6, ...glow, a * 0.35); }
@@ -356,14 +378,30 @@ export class OfficeView {
     if (w.bubble) this.put(w.bubble, w.x + 0.6, w.y, w.z, k * 0.75 * w.pop, { bias: 3, dy: 2.35, a: Math.min(1, w.bt * 5) });
   }
 
+  /** Somebody with no drawing of their own yet is shown as the game shows them elsewhere: a plain soul, here with a helmet on. */
+  private stand(w: Walker, tint: RGB) {
+    const k = SOUL_K * 1.25, t = this.opts.reduced ? 0 : w.ct, up = 118.5 * k * cosP, dy = (Math.sin(t * 2.6) + 1) * 0.04 + (w.react ? Math.abs(Math.sin(w.react.t * 7)) * 0.25 : 0);
+    this.shadow(w.x, 0, w.z, 1.2);
+    this.put(`soul_walk_${Math.floor(t * 5) % 8}`, w.x, w.y, w.z, k, { dy, tint });
+    this.put('face_m-01', w.x, w.y, w.z, k * 0.95, { bias: 1, dy: up + dy, tint });
+    this.put('helm', w.x, w.y, w.z, k * 1.15, { bias: 2, dy: up + dy + 24 * k * cosP, tint });
+    if (w.bubble) this.put(w.bubble, w.x + 0.6, w.y, w.z, STAFF_K * 0.75 * w.pop, { bias: 3, dy: 2.35, a: Math.min(1, w.bt * 5) });
+  }
+
   private soul(s: Soul, i: number) {
-    const reduced = this.opts.reduced, out = s.v !== undefined, k = SOUL_K, t = this.time + s.id * 1.7;
+    const reduced = this.opts.reduced, exit = s.exit, out = !!exit, wear = exit?.wear ?? [], t = this.time + s.id * 1.7;
     const hop = reduced ? 0 : s.moving ? Math.abs(Math.sin(s.walk * 2.6)) * 0.12 : (Math.sin(t * 2.6) + 1) * 0.035, sq = s.sq * s.sq;
-    let sy = 1 - 0.42 * sq, sx = 1 + 0.3 * sq, a = out ? 1 : Math.max(0, Math.min(1, (s.x - 0.15) / 0.75)), tint = this.lit(s.x, s.z), x = s.x;
-    const rot = reduced ? 0 : s.moving ? -0.05 * s.dir : Math.sin(t * 1.3) * 0.025;
+    let sy = 1 - 0.42 * sq, sx = 1 + 0.3 * sq, a = out ? 1 : Math.max(0, Math.min(1, (s.s - 0.05) / 0.75)), tint = this.opts.recipe.look.tint(s.x, s.z), x = s.x, kk = 1;
+    let rot = reduced ? 0 : s.moving ? -0.05 * s.dir : Math.sin(t * 1.3) * 0.025;
     if (!out && i === 0 && !s.moving && this.sim.ram.st === 'wind') { sy *= 0.93; sx *= 1.04; x += Math.sin(this.time * 50) * 0.025; }
-    if (s.v === 'up' && s.z < 1) { a = Math.max(0, (s.z + 0.3) / 1.3); tint = [1.25, 1.2, 1.05]; }
-    if (s.v === 'down' && s.y < -0.2) { const d = Math.min(1, -s.y / 1.6); tint = [1, 0.82 - d * 0.3, 0.7 - d * 0.4]; }
+    if (exit) {
+      tint = exit.tint?.(s) ?? tint;
+      const u = exit.fade ? Math.min(1, s.left / exit.fade) : 1;
+      if (exit.fade) a = u;
+      if (exit.shrink && s.left < exit.shrink) kk = 0.15 + 0.85 * s.left / exit.shrink;
+      if (exit.spin && s.left < exit.spin && !reduced) rot += (1 - s.left / exit.spin) ** 2 * 11;
+    }
+    const k = SOUL_K * kk;
     if (s.gold) { tint = [1.35, 1.12, 0.5]; const g = 0.8 + (reduced ? 0 : Math.sin(t * 9) * 0.2); this.gput(x, s.y + 1.2, s.z - 0.1, 3.4, 3.4, 1, 0.75, 0.2, g * a); }
     this.shadow(x, s.y, s.z, 0.95 * a);
     const fr = Math.floor(reduced ? 0 : s.moving ? s.walk * 4 : t * 5) % 8, off = (px: number) => px * k * cosP * sy; // the bubble's centre sits 118.5 art px above the tail tip
@@ -372,24 +410,35 @@ export class OfficeView {
     const cy = off(118.5) + hop, hx = -Math.sin(rot) * cy, hy = Math.cos(rot) * cy;
     const part = (n: string, kk: number, dy: number, bias: number, o: PutOpts = {}) => this.put(n, x + RIGHT.x * hx, s.y, s.z + RIGHT.z * hx, kk, { sx, sy, a, bias, dy: hy + dy, tint, ...o });
     part(`face_${s.face}`, k * 0.95, 0, 1, s.gold ? { tint: [1.1, 1.05, 0.85] } : {});
-    if (s.v === 'up') { part(`wings_flap_${Math.floor(this.time * 11 + s.id) % 6}`, k * 0.95 * Math.min(1, s.mark * 5), 0, -1); part('halo', k, off(56) + (reduced ? 0 : Math.sin(t * 5) * 0.03), 2, { tint: [1.05, 1.05, 1] }); }
-    if (s.v === 'down') { part('horns', k, off(34), 2); if (s.y < -0.05 || s.mark > 0.9) part(`fire_burn_${Math.floor(this.time * 12 + s.id) % 6}`, k * 0.92, 0, 2, { tint: [1, 1, 1], sx: 1, sy: 1 }); }
+    const lit: RGB = [1, 1, 1], pop = Math.min(1, s.mark * 5), sway = reduced ? 0 : Math.sin(t * 5) * 0.03;
+    for (const it of wear) {
+      if (it === 'wings') part(`wings_flap_${Math.floor(this.time * 11 + s.id) % 6}`, k * 0.95 * pop, 0, -1);
+      else if (it === 'halo') part('halo', k, off(56) + sway, 2, { tint: [1.05, 1.05, 1] });
+      else if (it === 'horns') part('horns', k, off(34), 2);
+      else if (it === 'fire') { if (s.y < -0.05 || s.mark > 0.9) part(`fire_burn_${Math.floor(this.time * 12 + s.id) % 6}`, k * 0.92, 0, 2, { tint: lit, sx: 1, sy: 1 }); }
+      else if (it === 'party') part('party', k * 1.1 * pop, off(26), 2, { rot: rot - 0.12 });
+      else if (it === 'bow') part('bow', k * 1.1 * pop, off(30), 2);
+      else if (it === 'ring') part('ring', k * 1.3 * pop, -off(34), 2, { sy: 1 });
+      else if (it === 'balloon') part('balloon', k * 1.5 * pop, off(34), -1, { rot: sway * 2 });
+      else if (it === 'zzz') part('zzz', k * 1.3 * pop, off(62) + sway, 2, { rot: 0 });
+      else if (it === 'coin') part('coin', k * 1.1 * pop, -off(20), 2);
+    }
     if (out && s.mark < 1.5) { const p = Math.min(1, s.mark * 7), z = reduced ? 1 : 1 + (1 - p) * 1.1; part(s.v === 'up' ? 'v_up' : 'v_down', k * 0.82 * z, off(112), 4, { a: Math.min(1, (1.5 - s.mark) * 5), rot: -0.15, sx: 1, sy: 1, tint: [1, 1, 1] }); }
   }
 
   render() {
-    const s = this.sim, reduced = this.opts.reduced, t = reduced ? 0 : this.time, p = this.parts;
+    const s = this.sim, reduced = this.opts.reduced, t = reduced ? 0 : this.time, { look } = this.opts.recipe, J = this.j, lg = look.lamp?.glow ?? [1, 0.78, 0.42], dust = look.motes ?? [1, 0.85, 0.55];
     this.n = this.gn = 0;
     // the furniture's own light first: if the glow list ever fills up, it is dust that goes missing
-    this.lamps.forEach(([x, y, z], i) => { const f = 1 + Math.sin(t * 1.4 + i * 2) * 0.06 + Math.sin(t * 9 + i) * 0.015; this.gput(x, y, z + 0.1, 2.6 * f, 2.6 * f, 1, 0.78, 0.42, 0.55); this.gput(x, 0.05, z + 0.5, 4.2, 3.4, 1, 0.75, 0.4, 0.14 * f, 0, 1); });
-    const hx = (STAIRS.x0 + STAIRS.x1) / 2, br = 1 + Math.sin(t * 1.7) * 0.08;
-    this.gput(hx, 3.2, 0.35, 4.6 * br, 4 * br, 1, 0.86, 0.5, 0.6); this.gput(hx - 0.4, 1.85, 0.9, 1, 3.4, 1, 0.9, 0.6, 0.16 * br, 1); this.gput(hx + 0.35, 1.85, 1.1, 0.8, 3, 1, 0.9, 0.6, 0.14 / br, 1); this.gput(hx, 0.06, 3.5, 3.2, 2, 1, 0.8, 0.4, 0.22, 0, 1);
-    this.gput(11.1, -1.2, 7.9, 2.2 * br, 1.8, 1, 0.4, 0.08, 0.5); this.gput(10.8, -0.7, 8, 1.9, 2.7, 1, 0.32, 0.08, 0.2 * br, 1); this.gput(0.25, 1.6, 9.6, 2.4, 3.6, 0.4, 0.6, 1, 0.4);
+    this.lamps.forEach(([x, y, z], i) => { const f = 1 + Math.sin(t * 1.4 + i * 2) * 0.06 + Math.sin(t * 9 + i) * 0.015; this.gput(x, y, z + 0.1, 2.6 * f, 2.6 * f, ...lg, 0.55); this.gput(x, 0.05, z + 0.5, 4.2, 3.4, ...lg, 0.14 * f, 0, 1); });
+    look.glow?.(this.gput, t, s);
     for (const w of s.walkers()) this.actor(w);
     s.souls.forEach((q, i) => this.soul(q, i)); s.leaving.forEach((q) => this.soul(q, -1));
+    for (const b of s.babies) { const u = Math.min(1, b.t * 5), hop = reduced ? 0 : Math.abs(Math.sin(b.t * 6)) * 0.12 * Math.max(0, 1 - b.t / 1.4); this.shadow(b.x, b.y, b.z, 0.8 * u); this.put(`baby_${b.from}_still`, b.x, b.y, b.z, STAFF_K * 0.78 * u, { dy: hop, a: Math.min(1, (2.4 - b.t) * 4), bias: 2 }); }
+    look.props?.(this.place, t, s);
+    if (look.window && this.wanted.season === 'christmas') snow(this.place, look.window, t);
     for (const e of this.fx) { const u = e.t / e.life; this.put(e.f, e.x, e.y, e.z, e.s + e.grow * e.t * 0.5, { rot: e.rot, bias: 5, a: Math.min(1, (1 - u) * 2.5) * (e.f === 'smoke' ? 0.85 : 1) }); }
-    for (const [x, y, z, q] of this.motes) this.gput(x + Math.sin(t * 0.22 + q) * 0.7, y + Math.sin(t * 0.31 + q * 2) * 0.4, z + Math.cos(t * 0.18 + q) * 0.6, 0.1, 0.1, 1, 0.85, 0.55, 0.35 + 0.3 * Math.sin(t * 0.8 + q * 3));
-    if (s.level === 3 && !reduced) { const u = (t * 0.45) % 3; if (u < 1) { const c = u < 0.75 ? [0.5 + u / 0.75 * 3.6, 4.85] : [4.25, 4.85 - (u - 0.75) * 7]; this.gput(c[0], c[1], 0.45, 0.8, 0.5, 1, 0.8, 0.3, 1); } }
+    for (const [x, y, z, q] of this.motes) this.gput(x + Math.sin(t * 0.22 + q) * 0.7, y + Math.sin(t * 0.31 + q * 2) * 0.4, z + Math.cos(t * 0.18 + q) * 0.6, 0.1, 0.1, ...dust, 0.35 + 0.3 * Math.sin(t * 0.8 + q * 3));
     // back to front, straight into the instance buffers
     this.list.length = this.n;
     this.list.sort((a, b) => a.d - b.d);
@@ -400,14 +449,23 @@ export class OfficeView {
     for (const n of ['iP', 'iR', 'iT']) up(G[n], this.gn);
     this.sprites.geometry.instanceCount = this.n; this.glow.geometry.instanceCount = this.gn;
     // moving parts
-    p.ram.position.set(J[0], 1.3 + s.ram.y * 1.45, J[1]);
-    const m = t * 0.35; p.minute.rotation.z = -m; p.hour.rotation.z = -m / 12 - 2.1; p.pend.rotation.z = Math.sin(t * 2.6) * 0.3;
-    const d = s.drawer; p.drawer.visible = !!d;
-    if (d) { const c = s.foot.cabinets, cw = (c[2] - c[0]) / d.cols; p.drawer.position.set(c[0] + cw * (d.col + 0.5), d.row * 0.92 + 0.08, 0.82 + d.t * 0.55); }
-    p.printer.rotation.z = s.jolt ? Math.sin(t * 40) * 0.04 * s.jolt : 0; p.printer.position.y = s.jolt ? Math.abs(Math.sin(t * 23)) * 0.08 * s.jolt : 0;
+    this.ram.position.set(J[0], 1.3 + s.ram.y * 1.45, J[1]);
+    for (const [part, m] of this.parts) part.move?.(m, t, s);
     const q = reduced ? 0 : this.shake * this.shake; // the camera flinches with a heavy stamp
     this.cam.position.copy(this.base).addScaledVector(RIGHT, Math.sin(t * 51) * q * 0.1).addScaledVector(UP, -q * 0.28 + Math.sin(t * 69) * q * 0.06);
     this.cam.updateMatrixWorld();
     this.renderer.render(this.scene, this.cam);
   }
+}
+
+/** A little Christmas for a department: greenery and lights along the walls, snow on top of them. */
+function festive(k: Kit) {
+  const { b, D } = k, bulbs = ['#ffd35c', '#ff6a5a', '#7fd6ff', '#8fe07a'];
+  for (let i = 0; i < 4; i++) { const x = 0.25 + i * 2.9; k.garland([x, 5.2, 0.32], [x + 2.9, 5.2, 0.32], 0.42); k.bulbs([x, 5.05, 0.42], [x + 2.9, 5.05, 0.42], 7, bulbs, 0.5, 0.085); b.ball(x, 5.15, 0.42, 0.16, C.red, 0); }
+  for (let i = 0; i < 2; i++) { const z = 0.4 + i * 3.4; k.garland([0.32, 5.2, z], [0.32, 5.2, z + 3.4], 0.42); k.bulbs([0.42, 5.05, z], [0.42, 5.05, z + 3.4], 8, bulbs, 0.5, 0.085); }
+  for (let i = 0; i < 16; i++) b.ball(i * 0.8, 5.52, -0.16, 0.4 + (i % 3) * 0.07, '#e9f0fb', 0, { sy: 0.2, sz: 0.6 }, 8);
+  for (let i = 0; i < Math.floor(D / 0.8); i++) b.ball(-0.18, 5.52, 0.5 + i * 0.8, 0.4 + (i % 3) * 0.07, '#e9f0fb', 0, { sy: 0.2, sx: 0.6 }, 8);
+}
+function snow(put: Put, [x, y, z, w, h, f]: NonNullable<Recipe['look']['window']>, t: number) {
+  for (let i = 0; i < 9; i++) { const u = ((i * 0.37 + t * (0.11 + (i % 3) * 0.03)) % 1), v = ((i * 0.618) % 1 - 0.5) * w * 0.92 + Math.sin(t + i) * 0.05; put('flake', f === 'x' ? x : x + v, y + h * (0.46 - u * 0.92), f === 'x' ? z + v : z, 0.16 + (i % 3) * 0.05, { a: Math.min(1, u * 6, (1 - u) * 6) * 0.95 }); }
 }

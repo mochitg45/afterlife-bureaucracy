@@ -3,7 +3,7 @@ import { useGame } from '../../store/game';
 import { formatNumber } from '../../engine/format';
 import { t } from '../../i18n';
 import * as haptics from '../../platform/haptics';
-import type { IncidentKind } from '../../engine/incidents';
+import { SPOTS, type Incident, type IncidentKind } from '../../engine/incidents';
 import './OfficeIncidents.css';
 
 const INK = '#3b2f2f';
@@ -71,9 +71,10 @@ function Prop({ kind }: { kind: IncidentKind }) {
 
 interface Pop { id: number; text: string; x: number; y: number }
 
-/** Interactive layer over the office scene: tap an incident a few times to fix it. */
-export function OfficeIncidents() {
-  const incidents = useGame((s) => s.incidents);
+/** Interactive layer over the office scene: tap an incident a few times to fix it. `spot`: a 3D room's own place for each of the engine's spots. */
+export function OfficeIncidents({ spot }: { spot?: (i: number) => [number, number] | null }) {
+  const place = (i: Incident) => { const p = spot?.(SPOTS.findIndex(([x, y]) => x === i.x && y === i.y)); return p ? { ...i, x: p[0], y: p[1] } : i; };
+  const incidents = useGame((s) => s.incidents).map(place);
   const tapIncident = useGame((s) => s.tapIncident);
   const [pops, setPops] = useState<Pop[]>([]);
 
