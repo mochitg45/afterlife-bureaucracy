@@ -46,21 +46,19 @@ beforeEach(() => {
 afterEach(() => { vi.unstubAllGlobals(); });
 
 describe('Intake 3D office', () => {
-  it('draws Intake in 3D, and only Intake', async () => {
+  it('draws every department in its own 3D room, and lets go of the last one', async () => {
+    const depts = ['intake', 'heaven', 'hell', 'limbo', 'reincarnation', 'valhalla'] as const;
     seed({ activeDept: 'intake' });
     render(<StampButton />);
     await live();
-    const first = h.views[0];
-    for (const dept of ['heaven', 'hell', 'limbo', 'reincarnation', 'valhalla'] as const) {
-      act(() => seed({ activeDept: dept }));
-      expect(status()).toBe('off');
-      expect(canvas()).toBeNull();
+    for (const [i, dept] of depts.entries()) {
+      if (i) act(() => seed({ activeDept: dept }));
+      await waitFor(() => expect(h.views).toHaveLength(i + 1));
+      await live();
+      expect(h.views[i].opts.recipe.id).toBe(dept);
+      if (i) expect(h.views[i - 1].dispose).toHaveBeenCalledTimes(1);
     }
-    expect(h.views).toHaveLength(1);
-    expect(first.dispose).toHaveBeenCalledTimes(1);
-    act(() => seed({ activeDept: 'intake' }));
-    await live();
-    expect(h.views).toHaveLength(2);
+    expect(document.querySelectorAll('canvas')).toHaveLength(1);
   });
 
   it('shows the scene each stamp the store paid, and never pays by itself', async () => {
