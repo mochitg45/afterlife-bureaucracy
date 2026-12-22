@@ -12,7 +12,7 @@ export default stage({
   crew: {
     'vl-heart': ['a', { say: 'b_heart', every: 4 }],
     'vl-cupid': ['judge', { say: 'b_heart', every: 4, jolt: 'arrow', for: 1 }],
-    'vl-dove': ['b', { every: 4, carry: 'env', puff: [3.7, 1.4, 2.6], say: 'b_ok' }],
+    'vl-dove': ['b', { every: 4, carry: 'env', puff: [4.2, 1.4, 2.2], say: 'b_ok' }],
     'vl-chocolatier': ['c', { say: 'b_gift', every: 5, kind: 'drop', puff: [8.4, 1.3, 2.6] }],
     'vl-matchmaker': ['d', { say: 'b_clip', every: 5, jolt: 'match', for: 2 }],
   },

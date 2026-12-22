@@ -19,7 +19,8 @@ const WIDTH = 2048, MAX_H = 4096, MAX_FRAMES = 24;
 const FACE = 74;
 const STAFF_CLIPS = ['work', 'happy', 'true', 'walk', 'bark'] as const;
 /**
- * Most frames to take of any one clip, so that a full room still fits the sheet (4096 px holds about 500 frames).
+ * Most frames to take of any one clip, so that a full room fits the sheet: a first guess
+ * from the count (4096 px holds about 500 slim frames), which buildAtlas lowers if the drawings are wide.
  * A crew with every clip drawn at 24 plays them at 16 or 12 instead of losing the room.
  */
 export const frameCap = (arts: string[]): number => [MAX_FRAMES, 16, 12, 8].find((cap) => {
@@ -48,9 +49,9 @@ export const loadImage = (src: string): Promise<HTMLImageElement | null> => new 
 interface Item { name: string; img: CanvasImageSource; sx: number; sy: number; sw: number; sh: number; ax: number; ay: number; w: number; h: number }
 
 /** `arts` are art names (dave, gary-break, folio): whoever is in the room. `babies`: the newborns its exits hand out. */
-export async function buildAtlas(arts: string[], babies: string[] = []): Promise<Atlas> {
+export async function buildAtlas(arts: string[], babies: string[] = [], cap = frameCap(arts)): Promise<Atlas> {
   const clips = new Map<string, number>(), jobs: Promise<{ name: string; img: HTMLImageElement | null; foot: number; cx: number }>[] = [];
-  const cap = frameCap(arts), clip = (art: string, c: Clip, foot = FOOT, cx = CX) => {
+  const clip = (art: string, c: Clip, foot = FOOT, cx = CX) => {
     const have = ANIMS[art]?.[c] ?? 0, n = Math.min(have, cap);
     if (!n) return;
     clips.set(`${art}_${c}`, n);
@@ -108,7 +109,10 @@ export async function buildAtlas(arts: string[], babies: string[] = []): Promise
     x += it.w + 3; row = Math.max(row, it.h);
   }
   const h = Math.ceil((y + row + 2) / 128) * 128;
-  if (h > MAX_H) throw new Error('office art too large');
+  if (h > MAX_H) { // wide drawings: the count above was too hopeful, so take fewer of each (the files are in the cache by now)
+    if (cap <= 4) throw new Error('office art too large');
+    return buildAtlas(arts, babies, cap - 4);
+  }
   const c = document.createElement('canvas');
   c.width = WIDTH; c.height = h;
   const g = c.getContext('2d')!;

@@ -23,7 +23,7 @@ const valhalla: Recipe = {
       if (crew.includes('v-skald')) f.verse = [1.2, 2.3, 2.2, 2.85];
       if (crew.includes('v-quartermaster')) { f.mead = [5.15, 0, 7.15, .8]; }
       if (crew.includes('v-valkyrie')) f.horn = [8.4, 1.5, 9.1, 2.1];
-      if (crew.includes('v-einherjar')) f.stump = [.1, 6.9, .8, 7.6];
+      if (crew.includes('v-einherjar')) f.stump = [.1, 5.1, .8, 5.8];
       return f;
     },
     queue: makePath([[.1, 9.3], [3.7, 9.3], [3.7, 7.3], [J[0], 7.3], J], .6),
@@ -34,7 +34,7 @@ const valhalla: Recipe = {
       'v-quartermaster': work([6.95, 1.35], [7.8, .9], { say: 'b_horn', jolt: 'mead', for: 1.6, every: 4, kind: 'drop', puff: [5.7, 1.0, 1.0], carry: 'stack' }),
       'v-valkyrie': work([8.4, 3.3], [8.0, 1.2], { say: 'b_horn', jolt: 'horn', for: 1.4, every: 6 }),
       'v-shieldmaiden': work([2.9, 4.1], [4.9, 3.3], { say: 'b_star', every: 4, puff: [3.1, 1.6, 5.2], jolt: 'axe' }),
-      'v-einherjar': work([1.5, 6.75], [.8, 6.0], { every: 5, carry: 'paper' }),
+      'v-einherjar': work([1.6, 6.75], [.9, 7.5], { every: 5, carry: 'paper' }),
     },
     visit: [[9.3, 7.4], [11.2, 6.4]],
     exits: [{ mark: 'up', path: makePath([J, [9.0, 5.4], [RX, 4.7], [RX, .1]], .7), over: ['bridge'], wear: ['helm'], speed: 2.3, y: (_x, z) => ease(z, 4.4, -.6) * 3.1, fade: 1.0, tint: (s) => (s.z < 1.8 ? [1.18, 1.14, 1.1] : null) }],
@@ -71,7 +71,7 @@ const valhalla: Recipe = {
       if (foot.mead) { for (let i = 0; i < 2; i++) { k.barrel(5.65 + i * 1.0, .1, .5, .46, .8, '#a0683c', iron, true); b.cyl(5.65 + i * 1.0, .42, .95, .05, .05, .16, C.brass, T.metal, 8, { x: Math.PI / 2 }); } if (L > 1) k.barrel(6.15, .92, .5, .44, .8, '#96603a', iron, true); if (L > 2) { b.box(6.15, 2.55, .22, 2.2, .09, .4, dark, T.wood); for (let i = 0; i < 5; i++) mug(b, 5.35 + i * .4, 2.64, .25, i % 2 ? '#c9a878' : '#a87848', 1.3); } }
       if (foot.verse) { b.box(1.7, 0, 2.58, .9, .12, .5, dark, T.wood); b.cyl(1.7, .1, 2.58, .16, .12, .85, wood, T.wood, 8); b.box(1.7, .95, 2.58, .95, .08, .55, wood, T.wood, { x: .25 }); b.box(1.7, 1.03, 2.6, .8, .04, .42, C.paper, 0, { x: .25 }); }
       if (foot.horn) { b.cyl(8.75, 0, 1.8, .28, .22, .14, dark, T.wood, 10); b.cyl(8.75, .1, 1.8, .06, .06, 1.1, dark, T.wood, 8); }
-      if (foot.stump) { b.cyl(.45, 0, 7.25, .32, .3, 1.3, '#c9a466', T.wood, 12); b.ball(.45, 1.55, 7.25, .3, '#d8b878', 0); b.cyl(.45, 1.68, 7.25, .32, .24, .2, iron, T.metal, 12); b.tube([[.05, 1.05, 7.25], [.9, 1.05, 7.25]], .07, '#a87848', T.wood, 1); }
+      if (foot.stump) { b.cyl(.45, 0, 5.45, .32, .3, 1.3, '#c9a466', T.wood, 12); b.ball(.45, 1.55, 5.45, .3, '#d8b878', 0); b.cyl(.45, 1.68, 5.45, .32, .24, .2, iron, T.metal, 12); b.tube([[.05, 1.05, 5.45], [.9, 1.05, 5.45]], .07, '#a87848', T.wood, 1); }
       // the feast at the front
       { const f = foot.feast, h = k.table(f, .8, wood, dark); for (let i = 0; i < k.by(2, 4, 6); i++) mug(b, 5.8 + i * .68, h, 9.35 + (i % 2) * .28, i % 2 ? '#c9a878' : '#a87848', 1.25); b.ball(7.3, h + .18, 9.45, .32, '#b9683a', 0, { sy: .65 }); b.cyl(7.3, h, 9.45, .44, .5, .05, '#cfc6b4', 0, 14); if (L > 1) { b.lathe(8.5, h, 9.45, [[0, 0], [.2, 0], [.34, .16], [0, .1]], '#8f979c', T.metal, 12); for (let i = 0; i < 4; i++) b.ball(8.38 + (i % 2) * .22, h + .2 + (i > 2 ? .12 : 0), 9.4 + (i >> 1) * .12, .12, ['#c8402f', '#8fb04a'][i % 2], 0, {}, 7); k.candle(6.4, h, 9.42, .35); k.candle(9.35, h, 9.42, .35); } if (foot.benchA) { b.rect(foot.benchA, .42, .1, wood, T.wood); for (const x of [6.0, 9.2]) b.box(x, 0, 10.32, .14, .42, .3, dark, T.wood); } }
       if (foot.chestA) chest(b, .55, 0, 3.4, .85); if (L > 2) chest(b, .55, .72, 3.4, .7, '#a0683c', C.brass);

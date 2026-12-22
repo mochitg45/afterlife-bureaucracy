@@ -12,7 +12,7 @@ export default stage({
   crew: {
     'hw-pumpkin': ['a', { puff: [1.4, 1.4, 2.6], say: 'b_ok', every: 4 }],
     'hw-ghost': ['judge', { say: 'b_clip', every: 4 }],
-    'hw-mummy': ['b', { say: 'b_clip', every: 5, puff: [3.7, 1.4, 2.6], carry: 'stack' }],
+    'hw-mummy': ['b', { say: 'b_clip', every: 5, puff: [4.2, 1.4, 2.2], carry: 'stack' }],
     'hw-vampire': ['c', { say: 'b_coin', every: 5, jolt: 'potion', for: 2 }],
     'hw-headless': ['d', { say: 'b_ok', every: 3, puff: [10.6, 1.3, 3.5] }],
   },

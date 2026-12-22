@@ -23,7 +23,7 @@ const BASES = {
   /** Straight up the middle to something grand at the back. */
   centre: {
     j: [6, 6.2], counter: [1.5, 4.95, 4.8, 5.75], hang: [4.55, 5.2], onCounter: true, queue: [...fromRight, [6, 7.5], [6, 6.2]], out: makePath([[6, 6.2], [6, .4]], .6), exit: [4.7, 0, 7.3, 1.5], over: ['exit'],
-    slots: { judge: { at: [2.8, 4.15], to: [1.2, 4.0] }, a: { at: [1.2, 1.45], to: [.8, .7], desk: [.6, 2.1, 1.9, 2.7] }, b: { at: [3.4, 1.4], to: [2.4, .9], desk: [2.8, 2.05, 4.0, 2.6] }, c: { at: [8.4, 1.75], to: [9.3, .8], desk: [7.9, 2.4, 8.9, 2.95] }, d: { at: [10.5, 2.45], to: [11.3, 1.2], desk: [9.9, 3.15, 11.7, 3.9] } },
+    slots: { judge: { at: [2.8, 4.15], to: [1.2, 4.0] }, a: { at: [1.2, 1.45], to: [.8, .7], desk: [.6, 2.1, 1.9, 2.7] }, b: { at: [4.25, 1.15], to: [3.0, .8], desk: [3.65, 1.8, 4.8, 2.35] }, c: { at: [8.4, 1.75], to: [9.3, .8], desk: [7.9, 2.4, 8.9, 2.95] }, d: { at: [10.5, 2.45], to: [11.3, 1.2], desk: [9.9, 3.15, 11.7, 3.9] } },
     ropes: rightRopes, trot: [[7.4, 5.3], [9.4, 4.7], [7.2, 3.4], [4.9, 3.4], [7.2, 3.4], [7.4, 7.0]], barks: [1, 3], cap: { 1: 6, 2: 7, 3: 9 },
   },
   /** Something to climb into on the left; the desks run along the right. */
