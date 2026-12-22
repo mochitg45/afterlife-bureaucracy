@@ -1548,6 +1548,8 @@
  "onboarding#training.1.text": "カルマクレジットで、留守中もハンコを押してくれるスタッフを雇えます。",
  "onboarding#training.2.title": "それが仕事です。",
  "onboarding#training.2.text": "魂がカルマクレジットになり、カルマがスタッフを雇い、戻ればバックログ報告書があなたに報酬を払う。",
+ "onboarding#tips.office-3d.title": "事務所が動き出した。",
+ "onboarding#tips.office-3d.text": "スタンプはこの隅に移りました。雇ったスタッフは部屋の持ち場につきます。タップしてあいさつしよう。雇用数が{proper}人で受付窓口は改装され、{grand}人でもう一度改装されます。",
  "onboarding#tips.speed-bar.title": "バーに注目。",
  "onboarding#tips.speed-bar.text": "バーが満タンになるたび報酬が出ます。係が一括処理し、魂とカルマが入る。スタッフ増加とマイルストーンで速くなります。",
  "onboarding#tips.staff-milestone.title": "昇給じゃなくマイルストーン。",

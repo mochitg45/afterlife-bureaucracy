@@ -10,11 +10,14 @@ import { canAudit } from '../../engine/prestige';
 import { dupesForNextStar, MAX_STARS, PITY_SENIOR, PULL_COST, TEN_PULL_COST } from '../../engine/gacha';
 import { CoachMark } from '../components/CoachMark';
 import type { TabId } from '../components/TabBar';
+import { LEVEL_AT, office3d } from '../office3d/office';
 
 export interface TipContext {
   tab: TabId;
   /** The first Backlog Report of this session has been opened and closed. */
   offlineClosed: boolean;
+  /** The 3D Intake office is up and drawing (never in the flat fallback, which has its seal elsewhere). */
+  office3d?: boolean;
 }
 
 export interface ShownTip { id: TipId; target: string; title: string; text: string }
@@ -33,6 +36,8 @@ function relevant(id: TipId, s: GameState, content: Content, ctx: TipContext): R
   const lead = dept?.staff[0];
   const leadOwned = lead ? s.staff[lead.id] ?? 0 : 0;
   switch (id) {
+    case 'office-3d':
+      return office && ctx.office3d && s.activeDept === 'intake' ? { proper: LEVEL_AT[2], grand: LEVEL_AT[3] } : null;
     case 'speed-bar':
       return office && leadOwned > 0 ? {} : null;
     case 'staff-milestone':
@@ -128,7 +133,7 @@ export function Tips({ tab }: { tab: TabId }) {
     else if (sawReport.current) setOfflineClosed(true);
   }, [pendingOffline]);
   // Selected as a string so the tick loop re-renders this only when the tip itself changes.
-  const key = useGame((s) => JSON.stringify(pickTip(s.state, shippedContent, { tab, offlineClosed })));
+  const key = useGame((s) => JSON.stringify(pickTip(s.state, shippedContent, { tab, offlineClosed, office3d: office3d.live })));
   const tip = JSON.parse(key) as ShownTip | null;
   if (!tip || modalOpen) return null;
   const done = () => markTipSeen(tip.id);

@@ -1,0 +1,24 @@
+/* The 3D Intake office. The scene is a little taller than wide: the room fills the width, and the
+   seal sits in the bottom-left corner over the blotter, clear of the desk and the line. */
+.stamp-scene.corner { --blotter: max(44px, 124px - 18vw); aspect-ratio: auto; padding-bottom: var(--blotter); container-type: normal; place-items: start; background-color: #35251f; background-size: 100% auto; background-position: top; background-repeat: no-repeat; }
+.stamp-scene.corner::before { content: ''; width: 100%; aspect-ratio: 1; }
+.stamp-scene.corner[data-office='live'] { background-image: none !important; }
+.flat-office { position: absolute; inset: 0; container-type: size; border-radius: inherit; }
+.corner > .flat-office { inset: 0 0 auto; aspect-ratio: 1; }
+.office3d { position: absolute; inset: 0 0 auto; width: 100%; height: calc(100% - var(--blotter)); border-radius: var(--radius) var(--radius) 0 0; opacity: 0; }
+.office3d[data-live] { opacity: 1; transition: opacity 350ms ease-out; }
+.corner > .oi-layer { inset: 0 0 var(--blotter); }
+.blotter { position: absolute; inset: auto 0 0; height: var(--blotter); overflow: hidden; border-top: 2px solid var(--ink); border-radius: 0 0 var(--radius) var(--radius); background: #e9d9b6; }
+.blotter .ink-mark { width: 30px; }
+.corner > .stamp { position: absolute; left: 4px; bottom: 4px; width: 120px; height: 120px; border-radius: 50%; z-index: 4; filter: drop-shadow(0 3px 3px rgba(0, 0, 0, 0.35)); }
+.corner > .stamp svg { display: block; }
+.corner > .stamp-scene-pill { left: 132px; right: 8px; bottom: 9px; transform: none; max-width: none; width: fit-content; margin-inline: auto; }
+.corner > .float { top: auto; bottom: 124px; z-index: 5; text-shadow: 0 1px 0 var(--ink), 1px 0 0 var(--ink), -1px 0 0 var(--ink), 0 -1px 0 var(--ink); color: #ffe08a; }
+.corner > .stamp-fx > .gold-spark { left: 64px; top: calc(100% - 64px); }
+.office3d-grown {
+  position: absolute; left: 50%; top: 13%; z-index: 6; max-width: 86%; padding: 10px 16px; text-align: center; pointer-events: none;
+  border: 2.5px solid var(--ink); border-radius: 14px; background: var(--surface); color: var(--green); font-family: var(--font-display); font-size: 18px; box-shadow: 3px 3px 0 var(--ink);
+  transform: translate(-50%, -50%); animation: officeGrown 2600ms ease-out forwards;
+}
+@keyframes officeGrown { 0% { transform: translate(-50%, -50%) scale(0.5) rotate(-4deg); opacity: 0; } 9% { transform: translate(-50%, -50%) scale(1.08) rotate(1deg); opacity: 1; } 14%, 88% { transform: translate(-50%, -50%); opacity: 1; } 100% { transform: translate(-50%, -70%); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .office3d[data-live] { transition: none; } .office3d-grown { animation: none; } }

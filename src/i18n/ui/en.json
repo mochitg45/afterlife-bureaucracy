@@ -913,5 +913,7 @@
  "offer.fy5.pitch": "Five years of flawless filing deserves a bonus: 200 vouchers, 20 pet treats and a Senior card. Only for 48 hours.",
  "offer.fy10.title": "Fiscal Year 10 Pack",
  "offer.fy10.pitch": "A whole decade at the desk! 450 vouchers, 40 pet treats and an Executive card. Only for 48 hours.",
- "chest.got": "Chest opened: +{v} vouchers, +{t} pet treats."
+ "chest.got": "Chest opened: +{v} vouchers, +{t} pet treats.",
+ "office3d.level2": "Promoted: a proper office!",
+ "office3d.level3": "Promoted: marble and brass!"
 }

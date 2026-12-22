@@ -1548,6 +1548,8 @@
  "onboarding#training.1.text": "Karma-Credits bezahlen das Personal, das für dich stempelt, während du weg bist.",
  "onboarding#training.2.title": "Das ist der Job.",
  "onboarding#training.2.text": "Seelen bringen Karma-Credits; Karma stellt Personal ein; der Rückstandsbericht bezahlt dich, wenn du zurückkommst.",
+ "onboarding#tips.office-3d.title": "Das Büro lebt.",
+ "onboarding#tips.office-3d.text": "Dein Stempel liegt jetzt in dieser Ecke. Alle, die du einstellst, haben ihren Platz im Raum; tippe sie an, um zu grüßen. Bei {proper} Einstellungen wird die Aufnahme neu möbliert, bei {grand} noch einmal.",
  "onboarding#tips.speed-bar.title": "Beobachte den Balken.",
  "onboarding#tips.speed-bar.text": "Jede Füllung zahlt aus: Der Sachbearbeiter legt einen Stapel ab, und dir werden Seelen und Karma gutgeschrieben. Mehr Personal und Meilensteine machen ihn schneller.",
  "onboarding#tips.staff-milestone.title": "Meilensteine, keine Gehaltserhöhungen.",

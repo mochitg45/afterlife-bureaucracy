@@ -88,16 +88,20 @@ function Walker({ id, kind }: { id: string; kind: string }) {
   );
 }
 
+/** Up to 2 equipped gacha cards visit the office: best rarity first, never event cards. */
+export const visitingCards = (equipped: readonly string[]) => content.cards
+  .filter((c) => equipped.includes(c.id) && keptCard(c))
+  .sort((a, b) => RANK[b.rarity] - RANK[a.rarity])
+  .slice(0, MAX_CARDS)
+  .map((c) => ({ id: c.id, art: artName(c.id), rarity: c.rarity as string }));
+
 export function LivingOffice({ dept }: { dept: string }) {
   const staffCounts = useGame((s) => s.state.staff);
   // An unknown id (an old save, a test) shows the intake crew rather than crashing the scene.
   const defs = (content.departments.find((d) => d.id === dept) ?? content.departments[0]).staff;
   const equipped = useGame((s) => s.state.equipped);
-  // Up to 2 equipped gacha cards (best rarity first, never event cards); staff fill the rest, keeping the most senior.
-  const cards = content.cards
-    .filter((c) => equipped.includes(c.id) && keptCard(c))
-    .sort((a, b) => RANK[b.rarity] - RANK[a.rarity])
-    .slice(0, MAX_CARDS);
+  // Visiting cards first; staff fill the rest, keeping the most senior.
+  const cards = visitingCards(equipped);
   // The department's first hire is its mascot (Dave in Intake, with his true face) and always stays;
   // the most senior of the rest fill what the cards leave.
   const owned = defs.filter((d) => (staffCounts[d.id] ?? 0) > 0);
@@ -105,7 +109,7 @@ export function LivingOffice({ dept }: { dept: string }) {
   const staff = owned.length <= room ? owned : [owned[0], ...owned.slice(1).slice(-(room - 1))];
   const members: Member[] = [
     ...staff.map((d) => ({ id: d.id, art: artName(d.id) })),
-    ...cards.map((c) => ({ id: c.id, art: artName(c.id), rarity: c.rarity })),
+    ...cards,
   ];
 
   const [departing, setDeparting] = useState<Departing[]>([]);

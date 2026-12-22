@@ -4,6 +4,7 @@ import type { GameState } from '../../engine/state';
 import { formatNumber } from '../../engine/format';
 import { t } from '../../i18n';
 import { LivingOffice } from './LivingOffice';
+import { Office3D, useOffice3d } from '../office3d/Office3D';
 import { OfficeIncidents } from './OfficeIncidents';
 import { emitStamp } from '../stampEvents';
 import { useCombo, ComboLabel } from '../hooks/useCombo';
@@ -72,6 +73,9 @@ export function StampButton() {
   const [inks, setInks] = useState<Ink[]>([]);
   const [sparks, setSparks] = useState<Spark[]>([]);
   const { combo, hit } = useCombo();
+  // Intake is a 3D room; every other department, and Intake whenever 3D is unavailable, keeps the painting.
+  const office = useOffice3d(activeDept === 'intake');
+  const corner = office.status !== 'off';
 
   const onStamp = () => {
     const now = performance.now();
@@ -84,14 +88,15 @@ export function StampButton() {
     setTimeout(() => setPressed(false), 90);
     const id = now + Math.random();
     const paid = formatNumber(golden ? clickPower.mul(10) : clickPower);
-    const f = { id, x: 30 + Math.random() * 40, text: golden ? `+${paid} ${t('stamp.golden')}` : '+' + paid, golden };
+    const f = { id, x: corner ? 3 + Math.random() * 12 : 30 + Math.random() * 40, text: golden ? `+${paid} ${t('stamp.golden')}` : '+' + paid, golden };
     setFloats((cur) => [...cur.slice(-6), f]);
     setTimeout(() => setFloats((cur) => cur.filter((x) => x.id !== id)), golden ? 1100 : 700);
     if (reducedMotion()) return;
-    // ink impression on a ring around the stamp, never under it
+    // ink impression on a ring around the stamp, never under it; in the 3D office, on the blotter beside the seal
     const ang = Math.random() * Math.PI * 2;
     const r = 34 + Math.random() * 10;
-    setInks((cur) => [...cur.slice(-7), { id, x: 50 + Math.cos(ang) * r, y: 50 + Math.sin(ang) * r, rot: Math.random() * 360 }]);
+    const at = corner ? { x: 44 + Math.random() * 50, y: 20 + Math.random() * 60 } : { x: 50 + Math.cos(ang) * r, y: 50 + Math.sin(ang) * r };
+    setInks((cur) => [...cur.slice(-7), { id, ...at, rot: Math.random() * 360 }]);
     if (golden) {
       setGoldFlash(true);
       setTimeout(() => setGoldFlash(false), 450);
@@ -106,18 +111,25 @@ export function StampButton() {
   };
 
   const fx = SCENE_FX[activeDept] ?? SCENE_FX.intake;
+  const inkMarks = inks.map((k) => <span key={k.id} className="ink-mark" style={{ left: `${k.x}%`, top: `${k.y}%`, transform: `translate(-50%, -50%) rotate(${k.rot}deg)` }} />);
   return (
     <div className="stamp-wrap">
-      <div className="stamp-scene" data-testid="stamp-scene" style={{ backgroundImage: `url(${deptSceneUrl(activeDept)})` }}>
-        <div className={'scene-fx scene-' + fx.kind} aria-hidden="true">
-          {fx.beam && <span className="fx-beam" />}
-          {fx.glows.map(([x, y, size], i) => <span key={'g' + i} className="fx-lamp" style={{ left: `${x}%`, top: `${y}%`, width: `${size}%`, animationDelay: `${i * -1.3}s` }} />)}
-          {PARTICLES.map(([x, delay, dur], i) => <span key={'p' + i} className="fx-dot" style={{ left: `${x}%`, animationDelay: `${delay}s`, animationDuration: `${dur}s` }} />)}
-        </div>
-        <LivingOffice dept={activeDept} />
+      <div className={'stamp-scene' + (corner ? ' corner' : '')} data-testid="stamp-scene" data-office={office.status} style={{ backgroundImage: `url(${deptSceneUrl(activeDept)})` }}>
+        {office.status !== 'live' && (
+          <div className="flat-office">
+            <div className={'scene-fx scene-' + fx.kind} aria-hidden="true">
+              {fx.beam && <span className="fx-beam" />}
+              {fx.glows.map(([x, y, size], i) => <span key={'g' + i} className="fx-lamp" style={{ left: `${x}%`, top: `${y}%`, width: `${size}%`, animationDelay: `${i * -1.3}s` }} />)}
+              {PARTICLES.map(([x, delay, dur], i) => <span key={'p' + i} className="fx-dot" style={{ left: `${x}%`, animationDelay: `${delay}s`, animationDuration: `${dur}s` }} />)}
+            </div>
+            <LivingOffice dept={activeDept} />
+          </div>
+        )}
+        {corner && <Office3D office={office} onStamp={onStamp} />}
         <OfficeIncidents />
+        {corner && <div className="blotter" aria-hidden="true">{inkMarks}</div>}
         <div className="stamp-fx" aria-hidden="true">
-          {inks.map((k) => <span key={k.id} className="ink-mark" style={{ left: `${k.x}%`, top: `${k.y}%`, transform: `translate(-50%, -50%) rotate(${k.rot}deg)` }} />)}
+          {!corner && inkMarks}
           {sparks.map((p) => <span key={p.id} className="gold-spark" style={{ '--dx': p.dx + 'px', '--dy': p.dy + 'px' } as React.CSSProperties} />)}
           <ComboLabel combo={combo} />
         </div>
