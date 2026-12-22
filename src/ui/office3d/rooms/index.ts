@@ -4,4 +4,5 @@ import type { Recipe } from '../recipe';
 export const ROOMS: Record<string, () => Promise<{ default: Recipe }>> = {
   intake: () => import('./intake'),
   heaven: () => import('./heaven'),
+  hell: () => import('./hell'),
 };
