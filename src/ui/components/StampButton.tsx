@@ -27,6 +27,19 @@ function deptSceneUrl(deptId: GameState['activeDept']) {
   return `${import.meta.env.BASE_URL}art/depts/${file}.webp`;
 }
 
+/** Shrinks a line of the seal until it sits inside the dashed ring: "PROCESSED" is short, "ดำเนินการแล้ว" is not. */
+const RING = 67;
+function fitRing(el: SVGTextElement | null) {
+  if (!el) return;
+  const fit = () => {
+    el.style.fontSize = '';
+    const w = el.getComputedTextLength?.() ?? 0; // no text metrics in tests
+    if (w > RING) el.style.fontSize = `${(parseFloat(el.getAttribute('font-size')!) * RING) / w}px`;
+  };
+  fit();
+  void document.fonts?.ready.then(fit); // the first seal is drawn before its typeface has loaded
+}
+
 /**
  * The stamp's seal, without the button around it. The title screen shows the same seal as
  * artwork, so the drawing lives here once and the button is one of its two callers.
@@ -36,8 +49,8 @@ export function StampSeal({ className, size = 120 }: { className?: string; size?
     <svg className={className} viewBox="0 0 120 120" width={size} height={size} aria-hidden="true">
       <circle cx="60" cy="60" r="54" fill="var(--red)" stroke="var(--ink)" strokeWidth="4" />
       <circle cx="60" cy="60" r="42" fill="none" stroke="var(--surface)" strokeWidth="3" strokeDasharray="6 5" />
-      <text x="60" y="56" textAnchor="middle" fill="var(--surface)" fontFamily="var(--font-display)" fontSize="18">{t('stamp.processed')}</text>
-      <text x="60" y="76" textAnchor="middle" fill="var(--surface)" fontFamily="var(--font-mono)" fontSize="12">{t('stamp.form')}</text>
+      <text ref={fitRing} x="60" y="56" textAnchor="middle" fill="var(--surface)" fontFamily="var(--font-display)" fontSize="18">{t('stamp.processed')}</text>
+      <text ref={fitRing} x="60" y="76" textAnchor="middle" fill="var(--surface)" fontFamily="var(--font-mono)" fontSize="12">{t('stamp.form')}</text>
     </svg>
   );
 }
