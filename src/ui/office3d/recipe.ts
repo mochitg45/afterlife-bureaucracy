@@ -42,7 +42,7 @@ export interface Exit {
   /** Height along the way out. `left` is the distance still to go. */
   y?(x: number, z: number, left: number): number;
   /** What the soul puts on once it is judged. */
-  wear?: ('wings' | 'halo' | 'horns' | 'fire' | 'bow' | 'ring' | 'party' | 'balloon' | 'zzz' | 'coin')[];
+  wear?: ('wings' | 'halo' | 'horns' | 'fire' | 'bow' | 'ring' | 'party' | 'balloon' | 'zzz' | 'coin' | 'helm')[];
   /** Over the last `fade` units it thins out, shrinks, or spins away. */
   fade?: number; shrink?: number; spin?: number;
   tint?(s: Soul): RGB | null;

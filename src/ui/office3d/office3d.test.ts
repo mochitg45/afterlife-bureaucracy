@@ -1,5 +1,6 @@
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { content } from '../../data';
+import { SPOTS } from '../../engine/incidents';
 import { ANIMS } from '../anim/manifest';
 import { deptOffice, eventOffice, EVENT_LEVEL_AT, LEVEL_AT, officeLevel, type OfficeLevel } from './office';
 import { FpsGuard, QUALITY } from './quality';
@@ -105,6 +106,16 @@ for (const [id, load] of Object.entries(ROOMS)) describe(`room: ${id}`, () => {
     });
     const [jx, jy] = onScreen(room.plan.queue.at(room.plan.queue.len).slice(0, 2) as Pt);
     for (const [a, p] of all) { const [x, y] = onScreen(p); if (Math.abs(x - jx) < 1.5 && Math.abs(y - jy) < 1.1) bad.push(`${a} at the judging spot`); }
+    expect(bad).toEqual([]);
+  });
+
+  it.runIf(!id.startsWith('event-'))('an incident never hides anybody at work or in the line', () => {
+    const { posts, queue, spots, cap } = room.plan, bad: string[] = [];
+    expect(spots).toHaveLength(SPOTS.length);
+    // the middle of the body, a little over a unit up
+    const body = (p: Pt): Pt => { const [x, y] = onScreen(p); return [x, y + 1.1]; };
+    const all: [string, Pt][] = [...crew.map((c) => [c, body(posts[c].at)] as [string, Pt]), ...Array.from({ length: cap[3] }, (_, i) => [`soul ${i}`, body(queue.at(queue.len - (i ? 1.6 + (i - 1) * 1.4 : 0)).slice(0, 2) as Pt)] as [string, Pt])];
+    spots!.forEach(([x, y, z], i) => { const [u, v] = onScreen([x, z]), h = v + y * Math.cos(0.7); for (const [n, [a, b]] of all) if (Math.hypot(u - a, h - b) < 1.35) bad.push(`spot ${i} on ${n}: ${Math.hypot(u - a, h - b).toFixed(2)}`); });
     expect(bad).toEqual([]);
   });
 

@@ -372,7 +372,7 @@ export class OfficeView {
     const flip = dog || walks || w.kind === 'card' ? w.face < 0 : w.flip;
     this.shadow(w.x, 0, w.z, (w.kind === 'pet' ? 1 : w.kind === 'premium' ? 1.9 : w.id === 'seraphine' ? 1.25 : 1.5) * (1 - Math.min(0.45, (w.y + dy) * 0.3)));
     const glow = w.rarity ? RARITY[w.rarity] : undefined;
-    if (glow) { const a = (w.rarity === 'executive' ? 0.75 + Math.sin(t * 3.5) * 0.25 : 0.8); this.gput(w.x, 0.05, w.z, 3.6, 2.8, ...glow, a, 0, 1); this.gput(w.x, 1.4, w.z - 0.2, 3.4, 3.6, ...glow, a * 0.35); }
+    if (glow) { const a = (w.rarity === 'executive' ? 0.75 + Math.sin(t * 3.5) * 0.25 : 0.8); this.gput(w.x, 0.05, w.z, 2.9, 2.5, ...glow, a, 0, 1); this.gput(w.x, 1.4, w.z - 0.2, 3.4, 3.6, ...glow, a * 0.35); }
     this.put(name, w.x, w.y, w.z, k, { flip, sx, sy, rot, dy, tint });
     if (w.carry) this.put(w.carry, w.x, w.y, w.z, k * 0.78, { bias: 1, rot: rot + Math.sin(t * 6) * 0.04, dy: 0.84 + dy, tint });
     if (w.bubble) this.put(w.bubble, w.x + 0.6, w.y, w.z, k * 0.75 * w.pop, { bias: 3, dy: 2.35, a: Math.min(1, w.bt * 5) });
@@ -417,6 +417,7 @@ export class OfficeView {
       else if (it === 'horns') part('horns', k, off(34), 2);
       else if (it === 'fire') { if (s.y < -0.05 || s.mark > 0.9) part(`fire_burn_${Math.floor(this.time * 12 + s.id) % 6}`, k * 0.92, 0, 2, { tint: lit, sx: 1, sy: 1 }); }
       else if (it === 'party') part('party', k * 1.1 * pop, off(26), 2, { rot: rot - 0.12 });
+      else if (it === 'helm') part('helm', k * 1.15 * pop, off(24), 2);
       else if (it === 'bow') part('bow', k * 1.1 * pop, off(30), 2);
       else if (it === 'ring') part('ring', k * 1.3 * pop, -off(34), 2, { sy: 1 });
       else if (it === 'balloon') part('balloon', k * 1.5 * pop, off(34), -1, { rot: sway * 2 });
@@ -463,8 +464,8 @@ function festive(k: Kit) {
   const { b, D } = k, bulbs = ['#ffd35c', '#ff6a5a', '#7fd6ff', '#8fe07a'];
   for (let i = 0; i < 4; i++) { const x = 0.25 + i * 2.9; k.garland([x, 5.2, 0.32], [x + 2.9, 5.2, 0.32], 0.42); k.bulbs([x, 5.05, 0.42], [x + 2.9, 5.05, 0.42], 7, bulbs, 0.5, 0.085); b.ball(x, 5.15, 0.42, 0.16, C.red, 0); }
   for (let i = 0; i < 2; i++) { const z = 0.4 + i * 3.4; k.garland([0.32, 5.2, z], [0.32, 5.2, z + 3.4], 0.42); k.bulbs([0.42, 5.05, z], [0.42, 5.05, z + 3.4], 8, bulbs, 0.5, 0.085); }
-  for (let i = 0; i < 16; i++) b.ball(i * 0.8, 5.52, -0.16, 0.4 + (i % 3) * 0.07, '#e9f0fb', 0, { sy: 0.2, sz: 0.6 }, 8);
-  for (let i = 0; i < Math.floor(D / 0.8); i++) b.ball(-0.18, 5.52, 0.5 + i * 0.8, 0.4 + (i % 3) * 0.07, '#e9f0fb', 0, { sy: 0.2, sx: 0.6 }, 8);
+  for (let i = 0; i < 16; i++) b.ball(i * 0.8, 5.52, -0.16, 0.4 + (i % 3) * 0.07, '#e9f0fb', 0, { sx: 1.45, sy: 0.24, sz: 0.62 }, 8);
+  for (let i = 0; i < Math.floor(D / 0.8); i++) b.ball(-0.18, 5.52, 0.5 + i * 0.8, 0.4 + (i % 3) * 0.07, '#e9f0fb', 0, { sz: 1.45, sy: 0.24, sx: 0.62 }, 8);
 }
 function snow(put: Put, [x, y, z, w, h, f]: NonNullable<Recipe['look']['window']>, t: number) {
   for (let i = 0; i < 9; i++) { const u = ((i * 0.37 + t * (0.11 + (i % 3) * 0.03)) % 1), v = ((i * 0.618) % 1 - 0.5) * w * 0.92 + Math.sin(t + i) * 0.05; put('flake', f === 'x' ? x : x + v, y + h * (0.46 - u * 0.92), f === 'x' ? z + v : z, 0.16 + (i % 3) * 0.05, { a: Math.min(1, u * 6, (1 - u) * 6) * 0.95 }); }
