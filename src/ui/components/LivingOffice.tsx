@@ -3,7 +3,7 @@ import { content } from '../../data';
 import { useGame } from '../../store/game';
 import { Character } from '../characters/Character';
 import { onStamp } from '../stampEvents';
-import { ANIMS } from '../anim/manifest';
+import { ANIMS, STAGGER } from '../anim/manifest';
 import { SpriteAnim, type Reaction } from '../anim/SpriteAnim';
 import { ART } from '../characters/art';
 import { keptCard } from '../../engine/gacha';
@@ -155,7 +155,7 @@ export function LivingOffice({ dept }: { dept: string }) {
           return (
             <div key={m.id} className="lo-staff lo-anim" style={pos} data-staff={m.id}>
               {glow}
-              <SpriteAnim id={m.art} phase={i * 3} reaction={reactions[m.id]} fallback={still}
+              <SpriteAnim id={m.art} phase={Math.round(i * ANIMS[m.art].work! * STAGGER)} reaction={reactions[m.id]} fallback={still}
                 onReactionEnd={() => playing.current.delete(m.id)} />
             </div>
           );

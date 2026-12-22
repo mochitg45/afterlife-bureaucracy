@@ -38,7 +38,7 @@ describe('Character', () => {
   });
 
   it('falls back to the SVG when the art key has no sprite', () => {
-    const { container } = render(<Character id="angel:3" art="v-einherjar" mood="ok" />);
+    const { container } = render(<Character id="angel:3" art="nobody-drew-this-one" mood="ok" />);
     expect(container.querySelector('img')).toBeNull();
     expect(container.querySelector('svg')).not.toBeNull();
   });

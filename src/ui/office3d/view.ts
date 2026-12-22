@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { cosP, DIR, frameRoom, FWD, RIGHT, STAFF_K, UP } from './camera';
-import { STEP, Sim, type Soul, type Walker } from './sim';
+import { STAGGER } from '../anim/manifest';
+import { STEP, Sim, reactTime, type Soul, type Walker } from './sim';
 import { Builder, C, inkMaterial, Kit, Painter, roomMaterial, shared } from './kit';
 import type { Glow, Part, Pt, Puff, Put, Recipe, RGB } from './recipe';
 import { buildAtlas, FACE_IDS, loadImage, type Atlas } from './atlas';
@@ -30,6 +31,9 @@ export interface ViewOpts {
   /** The WebGL context is gone, or the phone cannot keep up: put the flat office back. */
   onLost: (why: 'context' | 'slow') => void;
 }
+
+/** Which frame of the work loop: a short one is a fidget (5.5 a second); a long one tells a story at 10, everybody at their own place in it. */
+export const workFrame = (n: number, own: number, shared: number, slot: number) => (n > 12 ? Math.floor(shared * 10 + slot * n * STAGGER) : Math.floor(own * 5.5)) % Math.max(1, n);
 
 const artsOf = (s: OfficeState) => [...s.crew.map((c) => c.art), ...s.cards.map((c) => c.art), ...(s.premium ? [s.premium] : []), ...(s.pet ? [s.pet] : [])];
 
@@ -345,12 +349,12 @@ export class OfficeView {
     let clip = 'work', i = 0, sx = 1, sy = 1, rot = 0, dy = 0, walks = false;
     if (w.react && has(w.react.clip)) {
       const n = has(w.react.clip); clip = w.react.clip;
-      i = Math.min(n - 1, Math.floor(w.react.t / { bark: 1.1, happy: 0.5, true: 0.95 }[w.react.clip] * n));
+      i = Math.min(n - 1, Math.floor(w.react.t / reactTime(w.art, w.react.clip) * n));
     } else if (dog) { clip = 'walk'; i = w.moving ? Math.floor(w.dist / 2.2 * has('walk')) % has('walk') : 0; }
     // a drawn walk: one loop is two steps, tied to the ground covered so the feet do not slide
-    else if (w.moving && has('walk')) { clip = 'walk'; walks = true; i = Math.floor((w.id === 'seraphine' ? t * 1.1 : w.dist / (STRIDE[w.id] ?? 1.5)) * has('walk')) % has('walk'); }
+    else if (w.moving && has('walk')) { clip = 'walk'; walks = true; i = Math.floor((w.id === 'seraphine' ? t * 1.1 : w.dist / (STRIDE[w.art] ?? 1.5)) * has('walk')) % has('walk'); }
     else if (w.rise) { i = Math.floor(t * 9) % 4; dy = Math.sin(t * 4) * 0.05; }
-    else i = Math.floor(t * 5.5) % Math.max(1, has('work'));
+    else i = workFrame(has('work'), t, reduced ? 0 : this.sim.t, reduced ? 0 : Math.max(0, this.sim.crew.indexOf(w)));
     if (w.id === 'seraphine' && !w.rise) dy += 0.17 + Math.sin(t * 3.2) * 0.05; // she never quite touches the floor
     let name = `${w.art}_${clip}_${i}`;
     if (!this.atlas.f.has(name) && this.atlas.f.has(`${w.art}_work_0`)) name = `${w.art}_work_0`; // a frame that failed to load

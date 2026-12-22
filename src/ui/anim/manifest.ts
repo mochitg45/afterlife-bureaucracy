@@ -45,6 +45,9 @@ export const ANIMS: Record<string, Partial<Record<Clip, number>>> = {
   'night-temp': { work: 8, happy: 4, true: 8 },
   'temp-stapler': { work: 8, happy: 4, true: 8 },
   'petty-cash': { work: 8, happy: 4, true: 8 },
+  // told as one small story each: 24 frames, no walk and no `true` yet
+  'v-einherjar': { work: 24, happy: 4 },
+  'ny-baby': { work: 24 }, 'ny-resolution': { work: 24 }, 'ny-party': { work: 24 }, 'ny-firework': { work: 24 }, 'ny-time': { work: 24 },
   cerberus: { work: 8, walk: 8, bark: 4 },
   pumpkat: { work: 8, walk: 8, bark: 4 },
   jinglepup: { walk: 24, bark: 24 },
@@ -52,6 +55,9 @@ export const ANIMS: Record<string, Partial<Record<Clip, number>>> = {
   sparkler: { walk: 24, bark: 24 },
   folio: { walk: 24, bark: 24 },
 };
+
+/** How far round the loop each next person starts (the golden cut), so no two in a crew ever move together. */
+export const STAGGER = 0.382;
 
 export const animFrameUrl = (id: string, clip: Clip, i: number) =>
   `${import.meta.env.BASE_URL}art/anim/${id}/${clip}_${i}.webp`;

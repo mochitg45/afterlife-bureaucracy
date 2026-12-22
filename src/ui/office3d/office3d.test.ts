@@ -1,11 +1,14 @@
-import { coveredHeads } from './headCover';
-import { beforeAll, describe, expect, it, vi } from 'vitest';
+import { existsSync } from 'node:fs';
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { content } from '../../data';
 import { SPOTS } from '../../engine/incidents';
 import { ANIMS } from '../anim/manifest';
 import { deptOffice, eventOffice, EVENT_LEVEL_AT, LEVEL_AT, officeLevel, type OfficeLevel } from './office';
 import { FpsGuard, QUALITY } from './quality';
-import { DEPTH, depthFor, Sim, STEP, W, type SimState } from './sim';
+import { frameCap } from './atlas';
+import { coveredHeads } from './headCover';
+import { workFrame } from './view';
+import { DEPTH, depthFor, reactTime, Sim, STEP, W, type SimState } from './sim';
 import { Builder, Kit, Painter } from './kit';
 import type { Plan, Pt, Recipe } from './recipe';
 import { ROOMS } from './rooms';
@@ -229,5 +232,54 @@ describe('office simulation', () => {
     sim.tap();
     for (let i = 0; i < 60; i++) sim.update();
     expect(sim.served).toBe(1);
+  });
+});
+
+describe('drawn clips, with any number of frames', () => {
+  const elf = 'xm-elf';
+  afterEach(() => { delete ANIMS[elf]; });
+
+  it('event staff walk, laugh and work as soon as the manifest says they can', async () => {
+    const room = (await ROOMS['event-christmas']()).default, state: SimState = { level: 2, crew: [elf, 'xm-nick'].map((id) => ({ id, art: id })) };
+    const play = () => {
+      const sim = new Sim(room.plan, state), seen = new Set<string>(); let longest = 0, now = 0;
+      for (let i = 0; i < 90 / STEP; i++) {
+        if (i % 40 === 0) sim.tap();
+        sim.update();
+        const w = sim.crew[0]; now = w.react ? now + STEP : 0; longest = Math.max(longest, now);
+        for (const c of sim.crew) if (c.moving) seen.add(c.id);
+      }
+      return { seen: [...seen], longest };
+    };
+    expect(play().seen).toEqual([]);
+    ANIMS[elf] = { work: 24, happy: 24, walk: 24 };
+    const { seen, longest } = play();
+    expect(seen).toEqual([elf]); // the others, without a drawn walk, never glide
+    expect(longest).toBeGreaterThan(1.8); // 24 frames of laughing are not squeezed into half a second
+  });
+
+  it('keeps short reactions and barks as long as they were, whatever is drawn', () => {
+    expect([reactTime('dave', 'happy'), reactTime('dave', 'true'), reactTime('folio', 'bark'), reactTime('v-einherjar', 'happy'), reactTime('ny-baby', 'true')]).toEqual([0.5, 0.95, 1.1, 0.5, 0.95]);
+  });
+
+  it('plays a long loop at 10 frames a second, everybody somewhere else in it, and a short one as before', () => {
+    const at = (t: number) => [0, 1, 2, 3, 4].map((slot) => workFrame(24, 0, t, slot));
+    for (let t = 0; t < 5; t += 0.05) { const f = at(t).sort((a, b) => a - b); f.forEach((x, i) => expect((f[(i + 1) % 5] - x + 24) % 24).toBeGreaterThanOrEqual(3)); }
+    expect(new Set(Array.from({ length: 24 }, (_, i) => workFrame(24, 0, i / 10 + 0.01, 2))).size).toBe(24);
+    expect(workFrame(8, 1, 99, 3)).toBe(5);
+    expect(workFrame(0, 1, 1, 1)).toBe(0);
+  });
+
+  it('takes fewer frames of each clip when a full room would not fit the sheet', () => {
+    const crew = ['t1', 't2', 't3', 't4', 't5'];
+    expect(frameCap(['dave', 'seraphine', 'gary', 'auditor', 'bev', 'ferro', 'petra', 'cerberus', 'folio'])).toBe(24);
+    expect(frameCap(['ny-baby', 'ny-resolution', 'ny-party', 'ny-firework', 'ny-time', 'bev', 'cerberus', 'folio'])).toBe(24);
+    for (const id of crew) ANIMS[id] = { work: 24, happy: 24, true: 24, walk: 24 };
+    expect(frameCap(crew)).toBe(16);
+    for (const id of crew) delete ANIMS[id];
+  });
+
+  it('has every file the manifest promises', () => {
+    for (const [id, clips] of Object.entries(ANIMS)) for (const [c, n] of Object.entries(clips)) for (let i = 0; i < n; i++) if (!existsSync(`public/art/anim/${id}/${c}_${i}.webp`)) expect.fail(`${id}/${c}_${i}`);
   });
 });

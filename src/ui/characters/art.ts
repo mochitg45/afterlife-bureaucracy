@@ -5,7 +5,7 @@ export const ART: Record<string, string> = {
   'd-imp': 'qa-imp', 'd-steward': 'malphas', 'd-hr': 'lilith', 'd-foreman': 'grax', 'd-duke': 'vassago',
   'l-archivist': 'dust-archivist', 'l-lost-found': 'ferro', 'l-forgotten': 'forgot', 'l-registrar': 'obroin', 'l-keeper': 'keeper',
   'r-accountant': 'karma-clerk', 'r-placement': 'pemberton', 'r-actuary': 'nadia', 'r-wheel': 'wheel-tech', 'r-bodhisattva': 'bodhisattva',
-  'v-shieldmaiden': 'sigrun', 'v-skald': 'ottar', 'v-quartermaster': 'hjalti', 'v-valkyrie': 'brynhildr',
+  'v-shieldmaiden': 'sigrun', 'v-skald': 'ottar', 'v-quartermaster': 'hjalti', 'v-valkyrie': 'brynhildr', 'v-einherjar': 'v-einherjar',
   // card ids
   'c-dave-overtime': 'dave', 'c-seraphine-chipper': 'seraphine', 'c-gary-break': 'gary-break',
   'c-cherub-choir': 'choir-cherub', 'c-imp-qa': 'qa-imp', 'c-clerk-karma': 'karma-clerk', 'c-archivist-dust': 'dust-archivist',

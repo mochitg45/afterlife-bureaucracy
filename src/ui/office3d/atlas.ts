@@ -17,6 +17,16 @@ const BASE = import.meta.env.BASE_URL;
 export const FOOT = 180, CX = 96;
 const WIDTH = 2048, MAX_H = 4096, MAX_FRAMES = 24;
 const FACE = 74;
+const STAFF_CLIPS = ['work', 'happy', 'true', 'walk', 'bark'] as const;
+/**
+ * Most frames to take of any one clip, so that a full room still fits the sheet (4096 px holds about 500 frames).
+ * A crew with every clip drawn at 24 plays them at 16 or 12 instead of losing the room.
+ */
+export const frameCap = (arts: string[]): number => [MAX_FRAMES, 16, 12, 8].find((cap) => {
+  let n = 0;
+  for (const a of new Set(arts)) for (const c of STAFF_CLIPS) n += Math.min(cap, ANIMS[a]?.[c] ?? 0);
+  return n <= 440;
+}) ?? 6;
 
 /** Bubbles, papers, stars and puffs, packed in art/office3d/props.webp. */
 const PROPS: Record<string, Frame> = {
@@ -40,15 +50,15 @@ interface Item { name: string; img: CanvasImageSource; sx: number; sy: number; s
 /** `arts` are art names (dave, gary-break, folio): whoever is in the room. `babies`: the newborns its exits hand out. */
 export async function buildAtlas(arts: string[], babies: string[] = []): Promise<Atlas> {
   const clips = new Map<string, number>(), jobs: Promise<{ name: string; img: HTMLImageElement | null; foot: number; cx: number }>[] = [];
-  const clip = (art: string, c: Clip, foot = FOOT, cx = CX) => {
-    const have = ANIMS[art]?.[c] ?? 0, n = Math.min(have, MAX_FRAMES);
+  const cap = frameCap(arts), clip = (art: string, c: Clip, foot = FOOT, cx = CX) => {
+    const have = ANIMS[art]?.[c] ?? 0, n = Math.min(have, cap);
     if (!n) return;
     clips.set(`${art}_${c}`, n);
     for (let i = 0; i < n; i++) jobs.push(loadImage(animFrameUrl(art, c, Math.floor(i * have / n))).then((img) => ({ name: `${art}_${c}_${i}`, img, foot, cx })));
   };
   for (const art of new Set(arts)) {
-    for (const c of ['work', 'happy', 'true', 'walk', 'bark'] as Clip[]) clip(art, c);
-    if (!ANIMS[art]) jobs.push(loadImage(`${BASE}art/chars/${art}.webp`).then((img) => ({ name: `${art}_still`, img, foot: 0, cx: 0 })));
+    for (const c of STAFF_CLIPS) clip(art, c);
+    if (!ANIMS[art]?.work && !ANIMS[art]?.bark) jobs.push(loadImage(`${BASE}art/chars/${art}.webp`).then((img) => ({ name: `${art}_still`, img, foot: 0, cx: 0 })));
   }
   for (const b of babies) jobs.push(loadImage(`${BASE}art/anim/reborn/${b}.webp`).then((img) => ({ name: `baby_${b}_still`, img, foot: 0, cx: 0 })));
   clip('soul', 'walk', 168);

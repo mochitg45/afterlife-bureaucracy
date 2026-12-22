@@ -8,12 +8,13 @@ import { backdrop, stage } from './stage';
 const CX = 9.6, CY = 3.4;
 export default stage({
   id: 'event-newyear', base: 'centre',
+  // the five are drawn telling their own stories (ticking, confetti, a fuse, a whistle, the hourglass), so the room adds next to nothing
   crew: {
     'ny-time': ['a', { puff: [1.6, 1.3, 2.6], say: 'b_star', every: 5, jolt: 'clock', for: 2 }],
-    'ny-baby': ['judge', { say: 'b_drop', every: 5 }],
-    'ny-party': ['b', { say: 'b_star', every: 3, jolt: 'confetti', for: 1.2 }],
-    'ny-firework': ['c', { say: 'b_flame', every: 4, jolt: 'fuse', for: 1.4, puff: [8.4, 1.3, 2.6] }],
-    'ny-resolution': ['d', { say: 'b_ok', every: 4, jolt: 'gym', for: 2 }],
+    'ny-baby': ['judge', { every: 5 }],
+    'ny-party': ['b', { every: 3 }],
+    'ny-firework': ['c', { every: 4 }],
+    'ny-resolution': ['d', { say: 'b_ok', every: 9 }],
   },
   exit: { wear: ['party'], speed: 2.6, y: (_x, z) => (z > 2.4 ? 0 : ((2.4 - z) / 2) ** 2 * 5.2 + .55 * Math.min(1, (2.4 - z) * 3)), fade: .5, tint: (s) => (s.z < 2.4 ? [1.3, 1.1, .8] : null) },
   more: { tree1: [2, [.1, 7.2, .8, 7.9]], tree2: [2, [11.2, 6.8, 11.9, 7.5]], stage: [3, [.1, 9.0, 1.7, 10.4]] },
@@ -55,7 +56,7 @@ export default stage({
     ] satisfies Part[],
     tint: () => [.98, .94, 1.04],
     glow(g, t, s) {
-      g(CX, CY, .1, 3.2, 3.2, 1, .88, .5, .32 + Math.sin(t * 3) * .05); g(6, 1, .9, 2.6, 2.4, 1, .7, .3, .35 + (s.jolt.fuse ? .3 : 0));
+      g(CX, CY, .1, 3.2, 3.2, 1, .88, .5, .32 + Math.sin(t * 3) * .05); g(6, 1, .9, 2.6, 2.4, 1, .7, .3, .35);
       // fireworks: each one a ring of sparks that opens and falls
       for (let i = 0; i < 3; i++) { const u = (t * .42 + i / 3) % 1, n = Math.floor(t * .42 + i / 3), x = 1.6 + ((n * 2.7 + i * 2.3) % 6), y = 3.9 + ((n * 1.3 + i) % 1.1), c = [[1, .5, .6], [.5, .8, 1], [1, .85, .4], [.6, 1, .6]][(n + i) % 4]; if (u < .7 && t) for (let j = 0; j < 9; j++) { const a = j / 9 * TAU, r = Math.sqrt(u) * 1.15; g(x + Math.cos(a) * r, y + Math.sin(a) * r - u * u * .6, .15, .42, .42, c[0], c[1], c[2], (1 - u / .7) * 1.0); } }
       for (let i = 0; i < 5; i++) { const a = t * .5 + i * 1.25; g(2.6 + Math.cos(a) * 2.6, .04, 3.4 + Math.sin(a) * 1.8, .7, .5, [1, .5, 1][i % 3], .7, 1, .3, 0, 1); }

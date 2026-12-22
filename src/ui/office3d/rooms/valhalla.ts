@@ -34,7 +34,7 @@ const valhalla: Recipe = {
       'v-quartermaster': work([6.95, 1.35], [7.8, .9], { say: 'b_horn', jolt: 'mead', for: 1.6, every: 4, kind: 'drop', puff: [5.7, 1.0, 1.0], carry: 'stack' }),
       'v-valkyrie': work([8.4, 3.3], [8.0, 1.2], { say: 'b_horn', jolt: 'horn', for: 1.4, every: 6 }),
       'v-shieldmaiden': work([2.9, 4.1], [4.9, 3.3], { say: 'b_star', every: 4, puff: [3.1, 1.6, 5.2], jolt: 'axe' }),
-      'v-einherjar': work([1.5, 6.75], [.8, 6.0], { say: 'b_ok', every: 5, jolt: 'spar', for: 1.2, kind: 'kick', puff: [.6, 1.0, 7.3], carry: 'paper' }),
+      'v-einherjar': work([1.5, 6.75], [.8, 6.0], { every: 5, carry: 'paper' }),
     },
     visit: [[9.3, 7.4], [11.2, 6.4]],
     exits: [{ mark: 'up', path: makePath([J, [9.0, 5.4], [RX, 4.7], [RX, .1]], .7), over: ['bridge'], wear: ['helm'], speed: 2.3, y: (_x, z) => ease(z, 4.4, -.6) * 3.1, fade: 1.0, tint: (s) => (s.z < 1.8 ? [1.18, 1.14, 1.1] : null) }],

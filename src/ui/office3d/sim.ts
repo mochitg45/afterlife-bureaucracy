@@ -151,6 +151,10 @@ export interface SimOpts {
   walks?: (art: string) => boolean;
 }
 
+const REACT = { bark: 1.1, happy: 0.5, true: 0.95 };
+/** Seconds a reaction lasts. A long drawing gets the time it needs (12 frames a second); the dogs' barks keep theirs. */
+export const reactTime = (art: string, clip: keyof typeof REACT) => (clip === 'bark' ? REACT.bark : Math.max(REACT[clip], (ANIMS[art]?.[clip] ?? 0) / 12));
+
 export class Sim {
   level: OfficeLevel; crewIds: string[] = [];
   t = 0; souls: Soul[] = []; leaving: Soul[] = []; crew: Walker[] = []; cards: Walker[] = [];
@@ -376,7 +380,7 @@ export class Sim {
   private walk(w: Walker, dt: number) {
     w.ct += dt; w.drop = Math.max(0, w.drop - dt); w.kick = Math.max(0, w.kick - dt); w.pop = Math.min(1, w.pop + dt * 7);
     if (w.bt > 0 && (w.bt -= dt) <= 0) w.bubble = null;
-    if (w.react) { w.react.t += dt; if (w.react.t >= { bark: 1.1, happy: 0.5, true: 0.95 }[w.react.clip]) w.react = null; }
+    if (w.react) { w.react.t += dt; if (w.react.t >= reactTime(w.art, w.react.clip)) w.react = null; }
     const fy = w.id === 'seraphine' && w.kind === 'staff' ? (w.rise || (w.path ? 0.12 : 0)) : 0;
     w.fly += (fy - w.fly) * Math.min(1, dt * 6); w.y = w.fly; w.moving = false;
     if (w.path) {
