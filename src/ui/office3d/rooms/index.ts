@@ -6,4 +6,5 @@ export const ROOMS: Record<string, () => Promise<{ default: Recipe }>> = {
   heaven: () => import('./heaven'),
   hell: () => import('./hell'),
   reincarnation: () => import('./reincarnation'),
+  limbo: () => import('./limbo'),
 };
