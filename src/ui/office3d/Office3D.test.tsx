@@ -1,9 +1,13 @@
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import Decimal from 'break_infinity.js';
 import { useGame } from '../../store/game';
 import { createInitialState, type GameState } from '../../engine/state';
 import { computeRates } from '../../engine/economy';
 import { content } from '../../data';
 import { StampButton } from '../components/StampButton';
+import { EventScreen } from '../screens/EventScreen';
+import { onStamp } from '../stampEvents';
+import { activeEvent, eventTap } from '../../engine/events';
 import { pickTip } from '../overlays/Tips';
 import { office3d } from './office';
 import type { ViewOpts } from './view';
@@ -147,5 +151,54 @@ describe('Intake 3D office', () => {
     expect(tip(true)?.text).toMatch(/25.*120/);
     expect(tip(false)).toBeNull();
     expect(tip(true, 'hell')?.id).toBe('office-3d');
+  });
+});
+
+describe('Event 3D room', () => {
+  const NOW = Date.UTC(2026, 11, 24, 12);
+  beforeEach(() => { vi.useFakeTimers({ toFake: ['Date'] }); vi.setSystemTime(NOW); });
+  afterEach(() => vi.useRealTimers());
+  const start = (staff: Record<string, number> = {}) => {
+    const occ = activeEvent(content, NOW)!;
+    seed({ stats: { ...save({}).stats, staffHired: 50 }, equipped: ['c-bev-wings'], event: { key: occ.key, points: new Decimal(0), earned: new Decimal(0), staff, claimed: [] } });
+    useGame.setState({ activeEvent: () => occ });
+    render(<EventScreen onBack={() => {}} />);
+    return occ;
+  };
+  const scene = () => screen.getByTestId('event-scene');
+  const seal = () => scene().querySelector('button.stamp')!;
+  const points = () => useGame.getState().state.event!.points.toNumber();
+
+  it('shows the event desk with its own hires and pays exactly as the painting did', async () => {
+    const occ = start({ 'xm-elf': 41 });
+    await waitFor(() => expect(scene().dataset.office).toBe('live'));
+    expect(h.views[0].opts.recipe.id).toBe('event-christmas');
+    expect(h.views[0].opts.state).toMatchObject({ level: 2, crew: [{ id: 'xm-elf' }], cards: [] });
+    const heard = vi.fn(), off = onStamp(heard), each = eventTap(useGame.getState().state, content, occ, NOW).toNumber();
+    fireEvent.pointerDown(seal());
+    fireEvent.click(seal(), { detail: 1 }); // the click that follows a finger is not a second stamp
+    expect(points()).toBeCloseTo(each);
+    fireEvent.click(seal(), { detail: 0 }); // Enter on the keyboard is
+    expect(points()).toBeCloseTo(each * 2);
+    expect(heard).toHaveBeenCalledTimes(2);
+    expect(h.views[0].stamp).toHaveBeenCalledTimes(2);
+    fireEvent.click(canvas()!); // the soul under the big stamp
+    expect(points()).toBeCloseTo(each * 3);
+    expect(h.views[0].opts.onIdleStamp()).toBeUndefined();
+    expect(points()).toBeCloseTo(each * 3);
+    expect(scene().querySelector('.event-fx')).not.toBeNull();
+    expect(scene().querySelectorAll('.float')).toHaveLength(3);
+    expect(scene().querySelector('.stamp-scene-pill')).not.toBeNull();
+    off();
+  });
+
+  it('keeps the painting and a paying stamp when the scene fails', async () => {
+    h.fail = true;
+    start();
+    await waitFor(() => expect(scene().dataset.office).toBe('off'));
+    expect(scene().style.backgroundImage).toContain('art/events/christmas.webp');
+    expect(scene().classList.contains('corner')).toBe(false);
+    fireEvent.pointerDown(seal());
+    expect(points()).toBeGreaterThan(0);
   });
 });

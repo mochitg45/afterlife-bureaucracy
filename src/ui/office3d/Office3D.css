@@ -12,7 +12,7 @@
 .blotter .ink-mark { width: 30px; }
 .corner > .stamp { position: absolute; left: 4px; bottom: 4px; width: 120px; height: 120px; border-radius: 50%; z-index: 4; filter: drop-shadow(0 3px 3px rgba(0, 0, 0, 0.35)); }
 .corner > .stamp svg { display: block; }
-.corner > .stamp-scene-pill { left: 132px; right: 8px; bottom: 9px; transform: none; max-width: none; width: fit-content; margin-inline: auto; }
+.corner > .stamp-scene-pill { left: 132px; right: 8px; bottom: 9px; transform: none; max-width: none; width: fit-content; margin-inline: auto; padding: 3px 9px; border-radius: 14px; white-space: normal; text-align: center; line-height: 1.25; }
 .corner > .float { top: auto; bottom: 124px; z-index: 5; text-shadow: 0 1px 0 var(--ink), 1px 0 0 var(--ink), -1px 0 0 var(--ink), 0 -1px 0 var(--ink); color: #ffe08a; }
 .corner > .stamp-fx > .gold-spark { left: 64px; top: calc(100% - 64px); }
 .office3d-grown {

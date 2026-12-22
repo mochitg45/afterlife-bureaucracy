@@ -189,7 +189,7 @@ export const sinSloth = stage({
   shell: (k) => ({ trim: k.by('#6a5f8a', '#665a96', '#6254a2'), trimT: 0, floor: k.by('#a49ac0', '#9c90c4', '#9486c8'), wall: k.by('#9a90b8', '#9488c0', '#8c7ec8'), wallT: T.plaster, wains: [k.by('#7a7098', '#7468a8', '#6c5eb0'), k.by('#8a80a8', '#c8b8f0', '#dccef8')] }),
   paint: (k) => ({ body: k.by('#7f7298', '#6a5c98', '#5f4f98'), bt: k.by(T.wood, T.cloth, T.cloth), top: k.by('#a89cbc', '#c4b6e8', '#d8caf8'), panel: k.by('#8f82a8', '#7c6cac', '#7060b0'), trim: k.by('#8a80a8', '#ffd98a', C.brass) }),
   tops: { judge({ b, L }, x, y, z) { pillow(b, x - .8, y, z, .6, '#fff4ff'); b.papers(x, y, z, .4, .1, .4, 1); for (let i = 0; i < L; i++) mug(b, x + .4 + i * .3, y, z, ['#ffd9ec', '#c8e4ff', '#fff4c8'][i]); }, b({ b }, x, y, z) { pillow(b, x, y, z, .5, '#ffd9ec'); }, d({ b }, x, y, z) { b.papers(x - .35, y, z, .5, .3, .46, 1); b.lathe(x + .35, y, z, [[0, 0], [.13, 0], [.13, .2], [0, .2]], '#c8b8f0', 0, 10); } },
-  rope: ['#9a8fb4', '#b8a4ec', '#c8b0ff'], lamps: { 1: [[4.6, 4.6, 1.8]], 2: [[2.4, 4.6, 1.8], [6.4, 4.6, 1.8]], 3: [[2.4, 4.6, 1.8], [6.4, 4.6, 1.8]], shade: 'lantern' },
+  rope: ['#9a8fb4', '#b8a4ec', '#c8b0ff'], lamps: { 1: [[4.6, 4.6, 1.8]], 2: [[2.4, 4.6, 1.8], [8.4, 4.6, 1.8]], 3: [[2.4, 4.6, 1.8], [8.4, 4.6, 1.8]], shade: 'lantern' },
   dress(k, [x0, , x1]) {
     const { b, bare, L, foot } = k, gx = (x0 + x1) / 2;
     b.add(new THREE.TorusGeometry(1.15, .13, 8, 32), b.mat(gx, 2.0, .1), '#fff4ff', 0); k.signs.push(['night', gx, 2.0, .12, 2.2, 2.2, 'z']); for (let i = 0; i < 9; i++) b.ball(gx - 1.2 + i * .3, .16 + (i % 2) * .12, .5 + (i % 3) * .14, .34, i % 2 ? '#fff8ff' : '#e8dcff', 0, { sy: .8 }, 8);

@@ -110,12 +110,13 @@ for (const [id, load] of Object.entries(ROOMS)) describe(`room: ${id}`, () => {
   });
 
   it.runIf(!id.startsWith('event-'))('an incident never hides anybody at work or in the line', () => {
-    const { posts, queue, spots, cap } = room.plan, bad: string[] = [];
+    const { posts, queue, spots, cap, visit } = room.plan, bad: string[] = [];
     expect(spots).toHaveLength(SPOTS.length);
     // the middle of the body, a little over a unit up
     const body = (p: Pt): Pt => { const [x, y] = onScreen(p); return [x, y + 1.1]; };
-    const all: [string, Pt][] = [...crew.map((c) => [c, body(posts[c].at)] as [string, Pt]), ...Array.from({ length: cap[3] }, (_, i) => [`soul ${i}`, body(queue.at(queue.len - (i ? 1.6 + (i - 1) * 1.4 : 0)).slice(0, 2) as Pt)] as [string, Pt])];
-    spots!.forEach(([x, y, z], i) => { const [u, v] = onScreen([x, z]), h = v + y * Math.cos(0.7); for (const [n, [a, b]] of all) if (Math.hypot(u - a, h - b) < 1.35) bad.push(`spot ${i} on ${n}: ${Math.hypot(u - a, h - b).toFixed(2)}`); });
+    const all: [string, Pt][] = [...(visit ?? []).map((p) => ['a visitor', body(p)] as [string, Pt]), ...crew.map((c) => [c, body(posts[c].at)] as [string, Pt]), ...Array.from({ length: cap[3] }, (_, i) => [`soul ${i}`, body(queue.at(queue.len - (i ? 1.6 + (i - 1) * 1.4 : 0)).slice(0, 2) as Pt)] as [string, Pt])];
+    // the icon is a good two units wide, so its middle keeps two away, and one and a bit from the edges
+    spots!.forEach(([x, y, z], i) => { const [u, v] = onScreen([x, z]), h = v + y * Math.cos(0.7); if (u < -1.6 || u > 9.2) bad.push(`spot ${i} hangs over the edge`); for (const [n, [a, b]] of all) if (Math.hypot(u - a, h - b) < 2.2) bad.push(`spot ${i} on ${n}: ${Math.hypot(u - a, h - b).toFixed(2)}`); });
     expect(bad).toEqual([]);
   });
 
